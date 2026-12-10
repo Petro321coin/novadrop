@@ -40,10 +40,12 @@
   }
   .brand-title { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
   .brand-sub { font-size: 12px; color: var(--muted); }
-  .lang-pill {
-    background: var(--card); border: 1px solid var(--border); color: var(--text);
-    padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer;
+  .langs { display: flex; gap: 4px; background: var(--card); padding: 4px; border-radius: 14px; border: 1px solid var(--border); }
+  .l-btn {
+    background: transparent; border: none; color: var(--muted);
+    padding: 5px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer;
   }
+  .l-btn.active { background: var(--accent); color: var(--btn-text); }
   .switcher {
     display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
     background: rgba(13, 16, 30, 0.9); padding: 5px; border-radius: 16px;
@@ -73,7 +75,6 @@
     border-radius: 20px; padding: 16px; margin-bottom: 14px; backdrop-filter: blur(12px);
   }
   .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
-  .input-row { display: flex; align-items: center; gap: 10px; }
   input[type="number"], input[type="text"] {
     width: 100%; background: rgba(9, 11, 20, 0.7); border: 1px solid var(--border);
     border-radius: 14px; padding: 13px 14px; color: var(--text); font-size: 18px; font-weight: 700; outline: none;
@@ -99,7 +100,7 @@
   }
   .main-btn:active { transform: scale(0.98); }
 
-  .trust-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .trust-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; }
   .trust-item { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 6px; text-align: center; }
   .trust-num { font-size: 14px; font-weight: 800; color: var(--text); }
   .trust-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
@@ -107,7 +108,7 @@
   .nav {
     position: fixed; bottom: 0; left: 0; right: 0;
     background: rgba(11, 14, 26, 0.95); backdrop-filter: blur(15px);
-    border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(2, 1fr);
     padding: 8px 0 14px;
   }
   .nav-btn { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
@@ -127,7 +128,11 @@
       <div class="brand-sub" id="subTitle">Миттєвий обмін TON та Stars</div>
     </div>
   </div>
-  <button class="lang-pill" onclick="toggleLang()" id="langBtn">UA</button>
+  <div class="langs">
+    <button class="l-btn active" onclick="setLang('uk', this)">UA</button>
+    <button class="l-btn" onclick="setLang('ru', this)">RU</button>
+    <button class="l-btn" onclick="setLang('en', this)">EN</button>
+  </div>
 </div>
 
 <div id="tab-swap" class="tab active">
@@ -140,16 +145,14 @@
     <div class="rate-badge"><span class="dot"></span> <span id="rateLabel">Актуальний курс</span></div>
     <div class="rate-big" id="rateDisplay">100 ⭐️ = 85.00 грн</div>
     <div class="chips">
-      <div class="chip" id="stockChip">📦 В наявності: 5 000 ⭐️</div>
-      <div class="chip">⚡ ~1–3 хв</div>
+      <div class="chip" id="stockChip">📦 В наявності: 5000 ⭐️</div>
+      <div class="chip" id="timeChip">⚡ ~1–5 хв</div>
     </div>
   </div>
 
   <div class="box">
     <div class="label"><span id="qtyLabel">Кількість зірок</span><span id="limLabel">від 50 до 5000</span></div>
-    <div class="input-row">
-      <input type="number" id="qtyInput" value="100" oninput="calcTotal()">
-    </div>
+    <input type="number" id="qtyInput" value="100" oninput="calcTotal()">
     <div class="quick-grid" id="quickGrid"></div>
   </div>
 
@@ -172,41 +175,28 @@
   <button class="main-btn" onclick="submitOrder()" id="buyBtn">Перейти до оплати →</button>
 
   <div class="trust-grid">
-    <div class="trust-item"><div class="trust-num">⭐ 4.9</div><div class="trust-lbl">Рейтинг</div></div>
-    <div class="trust-item"><div class="trust-num">24/7</div><div class="trust-lbl">Авто-прийом</div></div>
-    <div class="trust-item"><div class="trust-num">0%</div><div class="trust-lbl">Без комісій</div></div>
-  </div>
-</div>
-
-<div id="tab-ref" class="tab">
-  <div class="hero-card">
-    <div class="rate-big" style="font-size: 22px;">🎁 Запрошуй друзів</div>
-    <p style="font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 14px;">
-      Отримуй <b>2% у зірках</b> з кожної покупки друга! Натисни кнопку нижче, щоб отримати своє реферальне посилання прямо в чаті бота.
-    </p>
-    <button class="main-btn" onclick="openRefInBot()">Отримати посилання в боті</button>
+    <div class="trust-item"><div class="trust-num">24/7</div><div class="trust-lbl" id="t2">Прийом заявок</div></div>
+    <div class="trust-item"><div class="trust-num">0%</div><div class="trust-lbl" id="t3">Без комісій</div></div>
   </div>
 </div>
 
 <div id="tab-rev" class="tab">
   <div class="hero-card">
-    <div class="rate-big" style="font-size: 22px;">⭐️ Відгуки клієнтів</div>
-    <p style="font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 14px;">
+    <div class="rate-big" style="font-size: 22px;" id="revTitle">⭐️ Відгуки клієнтів</div>
+    <p style="font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 14px;" id="revDesc">
       Кожне виконане замовлення автоматично публікується у нашому Telegram-каналі з реальними відгуками покупців.
     </p>
-    <button class="main-btn" onclick="openReviews()">Відкрити канал відгуків ↗</button>
+    <button class="main-btn" onclick="openReviews()" id="revBtn">Відкрити канал відгуків ↗</button>
   </div>
 </div>
 
 <div class="nav">
-  <button class="nav-btn active" onclick="switchTab('swap', this)"><span class="nav-ico">🚀</span><span>Обмін</span></button>
-  <button class="nav-btn" onclick="switchTab('ref', this)"><span class="nav-ico">🎁</span><span>Друзі</span></button>
-  <button class="nav-btn" onclick="switchTab('rev', this)"><span class="nav-ico">⭐️</span><span>Відгуки</span></button>
+  <button class="nav-btn active" onclick="switchTab('swap', this)"><span class="nav-ico">🚀</span><span id="navSwap">Обмін</span></button>
+  <button class="nav-btn" onclick="switchTab('rev', this)"><span class="nav-ico">⭐️</span><span id="navRev">Відгуки</span></button>
 </div>
-
 <script>
-  const tg = window.Telegram.WebApp;
-  tg.expand();
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  if (tg) tg.expand();
 
   const params = new URLSearchParams(window.location.search);
   const RATES = {
@@ -220,5 +210,149 @@
   let mode = 'stars';
   let lang = 'uk';
 
-  function setMode(m) {
+  const I18N = {
+    uk: {
+      sub: 'Миттєвий обмін TON та Stars', rate: 'Актуальний курс', cur: 'грн',
+      stock: 'В наявності', time: '⚡ ~1–5 хв', qStar: 'Кількість зірок', qTon: 'Кількість TON',
+      limStar: 'від 50 до 5000', limTon: 'від 1 до 1000',
+      tStar: 'Отримувач (@username)', tTon: 'Ваш TON-гаманець', self: '👤 Собі',
+      pay: 'До сплати (Monobank / Картка)', fee: 'Комісія 0%', buy: 'Перейти до оплати →',
+      t2: 'Прийом заявок', t3: 'Без комісій',
+      revTitle: '⭐️ Відгуки клієнтів',
+      revDesc: 'Кожне виконане замовлення автоматично публікується у нашому Telegram-каналі з реальними відгуками покупців.',
+      revBtn: 'Відкрити канал відгуків ↗', navSwap: 'Обмін', navRev: 'Відгуки'
+    },
+    ru: {
+      sub: 'Мгновенный обмен TON и Stars', rate: 'Актуальный курс', cur: 'грн',
+      stock: 'В наличии', time: '⚡ ~1–5 мин', qStar: 'Количество звёзд', qTon: 'Количество TON',
+      limStar: 'от 50 до 5000', limTon: 'от 1 до 1000',
+      tStar: 'Получатель (@username)', tTon: 'Ваш TON-кошелёк', self: '👤 Себе',
+      pay: 'К оплате (Monobank / Карта)', fee: 'Комиссия 0%', buy: 'Перейти к оплате →',
+      t2: 'Приём заявок', t3: 'Без комиссий',
+      revTitle: '⭐️ Отзывы клиентов',
+      revDesc: 'Каждый выполненный заказ автоматически публикуется в нашем Telegram-канале с реальными отзывами покупателей.',
+      revBtn: 'Открыть канал отзывов ↗', navSwap: 'Обмен', navRev: 'Отзывы'
+    },
+    en: {
+      sub: 'Instant TON & Stars Exchange', rate: 'Current Rate', cur: 'UAH',
+      stock: 'In stock', time: '⚡ ~1–5 min', qStar: 'Stars Amount', qTon: 'TON Amount',
+      limStar: '50 to 5000', limTon: '1 to 1000',
+      tStar: 'Recipient (@username)', tTon: 'Your TON Wallet', self: '👤 For me',
+      pay: 'Total Due (Monobank / Card)', fee: '0% Fee', buy: 'Proceed to Payment →',
+      t2: '24/7 Orders', t3: 'Zero Fees',
+      revTitle: '⭐️ Customer Reviews',
+      revDesc: 'Every completed order is automatically posted to our Telegram channel with real buyer reviews.',
+      revBtn: 'Open Reviews Channel ↗', navSwap: 'Exchange', navRev: 'Reviews'
+    }
+  };
+
+  function setLang(l, btn) {
+    lang = l;
+    document.querySelectorAll('.l-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const tr = I18N[lang];
+    document.getElementById('subTitle').innerText = tr.sub;
+    document.getElementById('rateLabel').innerText = tr.rate;
+    document.getElementById('timeChip').innerText = tr.time;
+    document.getElementById('selfBtn').innerText = tr.self;
+    document.getElementById('payLabel').innerText = tr.pay;
+    document.getElementById('feeLabel').innerText = tr.fee;
+    document.getElementById('buyBtn').innerText = tr.buy;
+    document.getElementById('t2').innerText = tr.t2;
+    document.getElementById('t3').innerText = tr.t3;
+    document.getElementById('revTitle').innerText = tr.revTitle;
+    document.getElementById('revDesc').innerText = tr.revDesc;
+    document.getElementById('revBtn').innerText = tr.revBtn;
+    document.getElementById('navSwap').innerText = tr.navSwap;
+    document.getElementById('navRev').innerText = tr.navRev;
+    setMode(mode, true);
+  }
+
+  function setMode(m, keepValues) {
     mode = m;
+    const tr = I18N[lang];
+    document.body.classList.toggle('ton-mode', m === 'ton');
+    document.getElementById('sw-stars').classList.toggle('active', m === 'stars');
+    document.getElementById('sw-ton').classList.toggle('active', m === 'ton');
+
+    const qInput = document.getElementById('qtyInput');
+    const tInput = document.getElementById('targetInput');
+    const qGrid = document.getElementById('quickGrid');
+
+    if (m === 'stars') {
+      document.getElementById('rateDisplay').innerText = `100 ⭐️ = ${(RATES.star * 100).toFixed(2)} ${tr.cur}`;
+      document.getElementById('stockChip').innerText = `📦 ${tr.stock}: ${RATES.sStock} ⭐️`;
+      document.getElementById('qtyLabel').innerText = tr.qStar;
+      document.getElementById('limLabel').innerText = tr.limStar;
+      document.getElementById('targetLabel').innerText = tr.tStar;
+      document.getElementById('selfBtn').style.display = 'inline-block';
+      if (!keepValues) { qInput.value = 100; tInput.value = ''; }
+      tInput.placeholder = '@username';
+      qGrid.innerHTML = Array.of(50, 100, 500, 1000).map(v => `<button class="q-btn" onclick="setQty(${v})">${v} ⭐️</button>`).join('');
+    } else {
+      document.getElementById('rateDisplay').innerText = `1 TON = ${RATES.ton.toFixed(2)} ${tr.cur}`;
+      document.getElementById('stockChip').innerText = `📦 ${tr.stock}: ${RATES.tStock} TON`;
+      document.getElementById('qtyLabel').innerText = tr.qTon;
+      document.getElementById('limLabel').innerText = tr.limTon;
+      document.getElementById('targetLabel').innerText = tr.tTon;
+      document.getElementById('selfBtn').style.display = 'none';
+      if (!keepValues) { qInput.value = 2; tInput.value = ''; }
+      tInput.placeholder = 'UQ... / EQ...';
+      qGrid.innerHTML = Array.of(1, 5, 10, 50).map(v => `<button class="q-btn" onclick="setQty(${v})">${v} TON</button>`).join('');
+    }
+    calcTotal();
+  }
+
+  function setQty(v) {
+    document.getElementById('qtyInput').value = v;
+    calcTotal();
+  }
+
+  function calcTotal() {
+    const tr = I18N[lang];
+    const q = parseFloat(document.getElementById('qtyInput').value) || 0;
+    const rate = mode === 'stars' ? RATES.star : RATES.ton;
+    document.getElementById('totalDisplay').innerText = `${(q * rate).toFixed(2)} ${tr.cur}`;
+  }
+
+  function fillSelf() {
+    const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.username : '';
+    if (u) document.getElementById('targetInput').value = '@' + u;
+    else alert('У вас не встановлено @username у Telegram');
+  }
+
+  function submitOrder() {
+    const qty = parseFloat(document.getElementById('qtyInput').value);
+    const target = document.getElementById('targetInput').value.trim();
+
+    if (mode === 'stars') {
+      if (!qty || qty < 50 || qty > 5000) return alert('50 - 5000 Stars');
+      if (!target.startsWith('@')) return alert('@username!');
+    } else {
+      if (!qty || qty < 1 || qty > 1000) return alert('1 - 1000 TON');
+      if (target.length < 20) return alert('TON wallet!');
+    }
+
+    if (tg) {
+      tg.sendData(JSON.stringify({ action: 'order', item: mode, qty: qty, target: target }));
+    } else {
+      alert(`Тест: ${mode} | ${qty} | ${target}`);
+    }
+  }
+
+  function openReviews() {
+    if (tg) tg.openTelegramLink(RATES.revUrl);
+    else window.open(RATES.revUrl, '_blank');
+  }
+
+  function switchTab(id, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    el.classList.add('active');
+  }
+
+  setMode('stars');
+</script>
+</body>
+</html>
