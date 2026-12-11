@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>NovaDrop — TON & Stars</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -162,7 +163,7 @@
     <div class="rate-big" id="rateDisplay">100 ⭐️ = 85.00 грн</div>
     <div class="chips">
       <div class="chip" id="stockChip">📦 В наявності: 5000 ⭐️</div>
-      <div class="chip" id="timeChip">⚡ ~1–5 хв</div>
+      <div class="chip" id="timeChip">⚡️ ~1–5 хв</div>
     </div>
   </div>
 
@@ -195,7 +196,6 @@
     <div class="trust-item"><div class="trust-num">0%</div><div class="trust-lbl" id="t3">Без комісій</div></div>
   </div>
 </div>
-
 <div id="tab-pay" class="tab">
   <div class="hero-card">
     <div class="rate-badge"><span class="dot"></span> <span id="payScreenTitle">Оплата замовлення</span></div>
@@ -204,7 +204,6 @@
       Перекажіть <b>рівно з копійками</b> на картку нижче:
     </p>
   </div>
-
   <div class="box">
     <div class="label"><span id="otherBankLbl">Номер картки для переказу</span></div>
     <div class="card-box">
@@ -212,7 +211,6 @@
       <button class="mini-action" onclick="copyCard()" id="copyBtn">📋 Копіювати</button>
     </div>
   </div>
-
   <div class="box">
     <div class="label"><span id="receiptLbl">Скріншот чеку про оплату</span></div>
     <input type="file" id="receiptFile" accept="image/*" style="display:none;" onchange="onFilePick(this)">
@@ -240,7 +238,7 @@
     <p style="font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 14px;" id="revDesc">
       Кожне виконане замовлення автоматично публікується у нашому Telegram-каналі з реальними відгуками покупців.
     </p>
-    <button class="main-btn" onclick="openReviews()" id="revBtn">Відкрити канал відгуків ↗</button>
+    <button class="main-btn" onclick="openReviews()" id="revBtn">Відкрити канал відгуків ↗️</button>
   </div>
 </div>
 
@@ -262,10 +260,9 @@
     sStock: params.get('ss') || '5000',
     tStock: params.get('st') || '100',
     card: params.get('card') || '',
-    revUrl: params.get('rev') || 'https://t.me',
+    revUrl: params.get('rev') || 'https://t.me/NovaDrop227_reviews',
     un: params.get('un') || '',
-        uid: params.get('uid') || '0'
-
+    uid: params.get('uid') || '0'
   };
 
   let mode = 'stars';
@@ -275,7 +272,7 @@
   const I18N = {
     uk: {
       sub: 'Миттєвий обмін TON та Stars', rate: 'Актуальний курс', cur: 'грн',
-      stock: 'В наявності', time: '⚡ ~1–5 хв', qStar: 'Кількість зірок', qTon: 'Кількість TON',
+      stock: 'В наявності', time: '⚡️ ~1–5 хв', qStar: 'Кількість зірок', qTon: 'Кількість TON',
       limStar: 'від 50 до 5000', limTon: 'від 1 до 1000',
       tStar: 'Отримувач (@username)', tTon: 'Ваш TON-гаманець', self: '👤 Собі',
       pay: 'До сплати (Картка)', fee: 'Комісія 0%', buy: 'Перейти до оплати →',
@@ -285,14 +282,14 @@
       recLbl: 'Скріншот чеку про оплату', pickFile: '📸 Натисніть, щоб обрати скріншот чеку',
       sendRec: '✅ Я оплатив (Надіслати чек)', sending: '⏳ Надсилаємо чек...',
       backPay: '⬅️ Назад до вибору', waitT: 'Чек прийнято!',
-      waitD: 'Очікуйте зарахування протягом 1–5 хвилин. Сповіщення прийде вам у чат з ботом!',
+      waitD: 'Очікуйте зарахування протягом 1–5 хвилин. Сповіщення про виконання прийде вам у чат з ботом!',
       newOrd: 'Зробити нове замовлення', revTitle: '⭐️ Відгуки клієнтів',
       revDesc: 'Кожне виконане замовлення автоматично публікується у нашому Telegram-каналі з реальними відгуками покупців.',
-      revBtn: 'Відкрити канал відгуків ↗', navSwap: 'Обмін', navRev: 'Відгуки'
+      revBtn: 'Відкрити канал відгуків ↗️', navSwap: 'Обмін', navRev: 'Відгуки'
     },
     ru: {
       sub: 'Мгновенный обмен TON и Stars', rate: 'Актуальный курс', cur: 'грн',
-      stock: 'В наличии', time: '⚡ ~1–5 мин', qStar: 'Количество звёзд', qTon: 'Количество TON',
+      stock: 'В наличии', time: '⚡️ ~1–5 мин', qStar: 'Количество звёзд', qTon: 'Количество TON',
       limStar: 'от 50 до 5000', limTon: 'от 1 до 1000',
       tStar: 'Получатель (@username)', tTon: 'Ваш TON-кошелёк', self: '👤 Себе',
       pay: 'К оплате (Карта)', fee: 'Комиссия 0%', buy: 'Перейти к оплате →',
@@ -305,11 +302,11 @@
       waitD: 'Ожидайте зачисления в течение 1–5 минут. Уведомление придёт вам в чат с ботом!',
       newOrd: 'Сделать новый заказ', revTitle: '⭐️ Отзывы клиентов',
       revDesc: 'Каждый выполненный заказ автоматически публикуется в нашем Telegram-канале с реальными отзывами покупателей.',
-      revBtn: 'Открыть канал отзывов ↗', navSwap: 'Обмен', navRev: 'Отзывы'
+      revBtn: 'Открыть канал отзывов ↗️', navSwap: 'Обмен', navRev: 'Отзывы'
     },
     en: {
       sub: 'Instant TON & Stars Exchange', rate: 'Current Rate', cur: 'UAH',
-      stock: 'In stock', time: '⚡ ~1–5 min', qStar: 'Stars Amount', qTon: 'TON Amount',
+      stock: 'In stock', time: '⚡️ ~1–5 min', qStar: 'Stars Amount', qTon: 'TON Amount',
       limStar: '50 to 5000', limTon: '1 to 1000',
       tStar: 'Recipient (@username)', tTon: 'Your TON Wallet', self: '👤 For me',
       pay: 'Total Due (Card)', fee: '0% Fee', buy: 'Proceed to Payment →',
@@ -322,7 +319,7 @@
       waitD: 'Please wait 1–5 minutes for delivery. You will get a notification in the bot chat!',
       newOrd: 'Make a new order', revTitle: '⭐️ Customer Reviews',
       revDesc: 'Every completed order is automatically posted to our Telegram channel with real buyer reviews.',
-      revBtn: 'Open Reviews Channel ↗', navSwap: 'Exchange', navRev: 'Reviews'
+      revBtn: 'Open Reviews Channel ↗️', navSwap: 'Exchange', navRev: 'Reviews'
     }
   };
 
@@ -377,7 +374,7 @@
       document.getElementById('selfBtn').style.display = 'inline-block';
       if (!keepValues) { qInput.value = 100; tInput.value = ''; }
       tInput.placeholder = '@username';
-      qGrid.innerHTML = Array.of(50, 100, 500, 1000).map(v => `<button class="q-btn" onclick="setQty(${v})">${v} ⭐️</button>`).join('');
+      qGrid.innerHTML = [50, 100, 500, 1000].map(v => `<button class="q-btn" onclick="setQty(${v})">${v} ⭐️</button>`).join('');
     } else {
       document.getElementById('rateDisplay').innerText = `1 TON = ${CFG.ton.toFixed(2)} ${tr.cur}`;
       document.getElementById('stockChip').innerText = `📦 ${tr.stock}: ${CFG.tStock} TON`;
@@ -387,7 +384,7 @@
       document.getElementById('selfBtn').style.display = 'none';
       if (!keepValues) { qInput.value = 2; tInput.value = ''; }
       tInput.placeholder = 'UQ... / EQ...';
-      qGrid.innerHTML = Array.of(1, 5, 10, 50).map(v => `<button class="q-btn" onclick="setQty(${v})">${v} TON</button>`).join('');
+      qGrid.innerHTML = [1, 5, 10, 50].map(v => `<button class="q-btn" onclick="setQty(${v})">${v} TON</button>`).join('');
     }
     calcTotal();
   }
@@ -467,7 +464,7 @@
 
     const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : {};
     const fd = new FormData();
-        fd.append('uid', u.id || CFG.uid || '0');
+    fd.append('uid', u.id || CFG.uid || '0');
     fd.append('uname', u.username || CFG.un || u.first_name || 'user');
     fd.append('item', mode);
     fd.append('qty', document.getElementById('qtyInput').value);
