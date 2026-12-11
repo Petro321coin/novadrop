@@ -1,509 +1,541 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<title>NovaDrop — TON & Stars</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-  :root {
-    --bg: #090b14;
-    --card: rgba(20, 25, 45, 0.78);
-    --border: rgba(255, 255, 255, 0.09);
-    --text: #f3f5ff;
-    --muted: #8b95b5;
-    --accent: #f5b942;
-    --accent-glow: rgba(245, 185, 66, 0.25);
-    --btn-text: #0b0d17;
-  }
-  body.ton-mode {
-    --accent: #38bdf8;
-    --accent-glow: rgba(56, 189, 248, 0.25);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body {
-    background: var(--bg);
-    background-image: radial-gradient(circle at 80% -10%, var(--accent-glow), transparent 45%),
-                      radial-gradient(circle at 10% 90%, rgba(124, 58, 237, 0.15), transparent 45%);
-    color: var(--text);
-    min-height: 100vh;
-    padding: 16px 16px 88px;
-    transition: background 0.3s ease;
-  }
-  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .logo {
-    width: 40px; height: 40px; border-radius: 12px;
-    background: linear-gradient(135deg, #6366f1, var(--accent));
-    display: flex; align-items: center; justify-content: center;
-    font-size: 20px; font-weight: bold; box-shadow: 0 0 18px var(--accent-glow);
-  }
-  .brand-title { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
-  .brand-sub { font-size: 12px; color: var(--muted); }
-  .langs { display: flex; gap: 4px; background: var(--card); padding: 4px; border-radius: 14px; border: 1px solid var(--border); }
-  .l-btn {
-    background: transparent; border: none; color: var(--muted);
-    padding: 5px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer;
-  }
-  .l-btn.active { background: var(--accent); color: var(--btn-text); }
-  .switcher {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-    background: rgba(13, 16, 30, 0.9); padding: 5px; border-radius: 16px;
-    border: 1px solid var(--border); margin-bottom: 16px;
-  }
-  .sw-btn {
-    padding: 11px; border: none; border-radius: 12px; background: transparent;
-    color: var(--muted); font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.25s;
-  }
-  .sw-btn.active {
-    background: var(--accent); color: var(--btn-text);
-    box-shadow: 0 4px 15px var(--accent-glow);
-  }
-  .hero-card {
-    background: linear-gradient(135deg, rgba(30, 38, 70, 0.9), rgba(15, 19, 36, 0.95));
-    border: 1px solid var(--border); border-radius: 20px; padding: 16px;
-    margin-bottom: 14px; position: relative; overflow: hidden;
-  }
-  .rate-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
-  .rate-big { font-size: 26px; font-weight: 800; margin-bottom: 10px; }
-  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
-  .chip { background: rgba(255,255,255,0.06); padding: 5px 10px; border-radius: 10px; font-size: 12px; color: #d1d8f0; }
-
-  .box {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 20px; padding: 16px; margin-bottom: 14px; backdrop-filter: blur(12px);
-  }
-  .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-  input[type="number"], input[type="text"] {
-    width: 100%; background: rgba(9, 11, 20, 0.7); border: 1px solid var(--border);
-    border-radius: 14px; padding: 13px 14px; color: var(--text); font-size: 18px; font-weight: 700; outline: none;
-  }
-  input:focus { border-color: var(--accent); }
-  .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
-  .q-btn {
-    background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--text);
-    padding: 9px 4px; border-radius: 11px; font-size: 13px; font-weight: 600; cursor: pointer;
-  }
-  .q-btn:active { transform: scale(0.96); background: var(--accent); color: var(--btn-text); }
-  .mini-action {
-    background: rgba(255,255,255,0.08); border: none; color: var(--accent);
-    padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
-  }
-  .total-row { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
-  .total-val { font-size: 24px; font-weight: 800; color: var(--accent); }
-
-  .main-btn {
-    width: 100%; padding: 16px; border: none; border-radius: 16px;
-    background: var(--accent); color: var(--btn-text); font-size: 16px; font-weight: 800;
-    cursor: pointer; box-shadow: 0 6px 22px var(--accent-glow); transition: 0.2s; margin-bottom: 10px;
-  }
-  .main-btn:active { transform: scale(0.98); }
-  .sec-btn {
-    width: 100%; padding: 14px; border: 1px solid var(--border); border-radius: 16px;
-    background: rgba(255,255,255,0.06); color: var(--text); font-size: 14px; font-weight: 700;
-    cursor: pointer; margin-bottom: 10px;
-  }
-  .card-box {
-    display: flex; justify-content: space-between; align-items: center;
-    background: rgba(9, 11, 20, 0.8); border: 1px dashed var(--accent);
-    padding: 12px 14px; border-radius: 14px; margin-top: 8px;
-  }
-  .file-label {
-    display: block; width: 100%; padding: 18px; border: 2px dashed var(--border);
-    border-radius: 16px; text-align: center; cursor: pointer; color: var(--muted);
-    font-size: 14px; font-weight: 600; margin-top: 6px;
-  }
-  .file-label.has-file { border-color: #22c55e; color: #22c55e; background: rgba(34, 197, 94, 0.08); }
-
-  .trust-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
-  .trust-item { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 6px; text-align: center; }
-  .trust-num { font-size: 14px; font-weight: 800; color: var(--text); }
-  .trust-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-  .nav {
-    position: fixed; bottom: 0; left: 0; right: 0;
-    background: rgba(11, 14, 26, 0.95); backdrop-filter: blur(15px);
-    border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(2, 1fr);
-    padding: 8px 0 14px;
-  }
-  .nav-btn { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
-  .nav-btn.active { color: var(--accent); }
-  .nav-ico { font-size: 18px; }
-  .tab { display: none; }
-  .tab.active { display: block; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NovaDrop STARS | TON</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f1a;
+      --card: #131a2b;
+      --card-2: #192238;
+      --txt: #f3f6fc;
+      --muted: #93a0b8;
+      --accent: #f5b942;
+      --accent-2: #e09f1f;
+      --blue: #3b82f6;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      padding: 14px 14px 86px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--txt);
+      min-height: 100vh;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #f5b942);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: #0b0f1a;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .langs {
+      display: flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: #0b0f1a;
+    }
+    .tab {
+      display: none;
+    }
+    .tab.active {
+      display: block;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+    }
+    .stat-k {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .stat-v {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .seg-btn {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--txt);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .preset-btn {
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--txt);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .inp {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--txt);
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .summary {
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .btn-gold {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b0f1a;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: block;
+      text-align: center;
+      text-decoration: none;
+    }
+    .rev-box {
+      text-align: center;
+      padding: 20px 14px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #162038, #111829);
+      border: 1px solid var(--border);
+    }
+    .rev-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .rev-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #101624;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 8px 12px 12px;
+      gap: 8px;
+      z-index: 20;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      color: var(--accent);
+      background: rgba(245, 185, 66, 0.1);
+    }
+  </style>
 </head>
 <body>
-
-<div class="header">
-  <div class="brand">
-    <div class="logo">✦</div>
-    <div>
-      <div class="brand-title">NovaDrop</div>
-      <div class="brand-sub" id="subTitle">Миттєвий обмін TON та Stars</div>
+  <div class="top">
+    <div class="brand">
+      <div class="logo">✦</div>
+      <div>
+        <div class="brand-title">NovaDrop</div>
+        <div class="brand-sub" id="subHdr">Миттєвий обмін TON та Stars</div>
+      </div>
     </div>
-  </div>
-  <div class="langs">
-    <button class="l-btn active" onclick="setLang('uk', this)">UA</button>
-    <button class="l-btn" onclick="setLang('ru', this)">RU</button>
-    <button class="l-btn" onclick="setLang('en', this)">EN</button>
-  </div>
-</div>
-
-<div id="tab-swap" class="tab active">
-  <div class="switcher">
-    <button class="sw-btn active" id="sw-stars" onclick="setMode('stars')">⭐️ Stars</button>
-    <button class="sw-btn" id="sw-ton" onclick="setMode('ton')">💎 TON</button>
-  </div>
-
-  <div class="hero-card">
-    <div class="rate-badge"><span class="dot"></span> <span id="rateLabel">Актуальний курс</span></div>
-    <div class="rate-big" id="rateDisplay">100 ⭐️ = 85.00 грн</div>
-    <div class="chips">
-      <div class="chip" id="stockChip">📦 В наявності: 5000 ⭐️</div>
-      <div class="chip" id="timeChip">⚡️ ~1–5 хв</div>
+    <div class="langs">
+      <button type="button" class="lang-btn active" data-lang="uk" onclick="setLang('uk')">UA</button>
+      <button type="button" class="lang-btn" data-lang="ru" onclick="setLang('ru')">RU</button>
+      <button type="button" class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
     </div>
   </div>
 
-  <div class="box">
-    <div class="label"><span id="qtyLabel">Кількість зірок</span><span id="limLabel">від 50 до 5000</span></div>
-    <input type="number" id="qtyInput" value="100" oninput="calcTotal()">
-    <div class="quick-grid" id="quickGrid"></div>
-  </div>
-
-  <div class="box">
-    <div class="label">
-      <span id="targetLabel">Отримувач (@username)</span>
-      <button class="mini-action" onclick="fillSelf()" id="selfBtn">👤 Собі</button>
+  <div id="tab-swap" class="tab active">
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-k" id="kStar">Курс 100 ⭐️</div>
+        <div class="stat-v" id="vStar">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k" id="kTon">Курс 1 TON</div>
+        <div class="stat-v" id="vTon">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k" id="kStockS">В наявності ⭐️</div>
+        <div class="stat-v" id="vStockS">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k" id="kStockT">В наявності TON</div>
+        <div class="stat-v" id="vStockT">—</div>
+      </div>
     </div>
-    <input type="text" id="targetInput" placeholder="@username">
-  </div>
 
-  <div class="box">
-    <div class="label"><span id="payLabel">До сплати (Картка)</span></div>
-    <div class="total-row">
-      <span style="color: var(--muted); font-size: 13px;" id="feeLabel">Комісія 0%</span>
-      <span class="total-val" id="totalDisplay">85.00 грн</span>
-    </div>
-  </div>
+    <div class="card">
+      <div class="seg">
+        <button type="button" id="mStars" class="seg-btn active" onclick="setMode('stars')">⭐️ Stars</button>
+        <button type="button" id="mTon" class="seg-btn" onclick="setMode('ton')">💎 TON</button>
+      </div>
 
-  <button class="main-btn" onclick="openPayScreen()" id="buyBtn">Перейти до оплати →</button>
+      <label class="label" id="lblQty">Кількість</label>
+      <div class="presets" id="presetsBox"></div>
+      <input type="number" id="qtyInp" class="inp" placeholder="100" min="1" step="any" oninput="calc()" />
 
-  <div class="trust-grid">
-    <div class="trust-item"><div class="trust-num">24/7</div><div class="trust-lbl" id="t2">Прийом заявок</div></div>
-    <div class="trust-item"><div class="trust-num">0%</div><div class="trust-lbl" id="t3">Без комісій</div></div>
-  </div>
-</div>
-<div id="tab-pay" class="tab">
-  <div class="hero-card">
-    <div class="rate-badge"><span class="dot"></span> <span id="payScreenTitle">Оплата замовлення</span></div>
-    <div class="rate-big" id="exactPriceDisplay">85.01 грн</div>
-    <p style="font-size: 13px; color: var(--muted); line-height: 1.4;" id="exactHint">
-      Перекажіть <b>рівно з копійками</b> на картку нижче:
-    </p>
-  </div>
-  <div class="box">
-    <div class="label"><span id="otherBankLbl">Номер картки для переказу</span></div>
-    <div class="card-box">
-      <span id="cardNumText" style="font-weight:800; font-size:16px; letter-spacing: 0.5px;"></span>
-      <button class="mini-action" onclick="copyCard()" id="copyBtn">📋 Копіювати</button>
+      <label class="label" id="lblTarget">@username або адреса TON</label>
+      <input type="text" id="targetInp" class="inp" placeholder="@username або UQ..." />
+
+      <div class="summary" id="sumBox">Разом до сплати: —</div>
+      <button type="button" id="submitOrderBtn" class="btn-gold" onclick="sendOrder()">Оформити замовлення</button>
     </div>
   </div>
-  <div class="box">
-    <div class="label"><span id="receiptLbl">Скріншот чеку про оплату</span></div>
-    <input type="file" id="receiptFile" accept="image/*" style="display:none;" onchange="onFilePick(this)">
-    <label for="receiptFile" class="file-label" id="fileLabel">📸 Натисніть, щоб обрати скріншот чеку</label>
+
+  <div id="tab-rev" class="tab">
+    <div class="rev-box">
+      <div class="rev-title" id="revTitle">⭐️ Відгуки клієнтів</div>
+      <div class="rev-desc" id="revDesc">
+        Кожне виконане замовлення автоматично публікується у нашому Telegram-каналі з реальними відгуками покупців.
+      </div>
+      <button type="button" id="openRevBtn" class="btn-gold" onclick="openReviewsChannel(event)">
+        Відкрити канал відгуків ↗️
+      </button>
+    </div>
   </div>
 
-  <button class="main-btn" onclick="sendReceipt()" id="sendRecBtn">✅ Я оплатив (Надіслати чек)</button>
-  <button class="sec-btn" onclick="backToSwap()" id="backPayBtn">⬅️ Назад до вибору</button>
-</div>
-
-<div id="tab-wait" class="tab">
-  <div class="hero-card" style="text-align:center; padding: 28px 16px;">
-    <div style="font-size: 42px; margin-bottom: 10px;">⏳</div>
-    <div class="rate-big" style="font-size: 22px;" id="waitTitle">Чек прийнято!</div>
-    <p style="font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 18px;" id="waitDesc">
-      Очікуйте зарахування протягом 1–5 хвилин. Сповіщення про виконання прийде вам у чат з ботом!
-    </p>
-    <button class="main-btn" onclick="backToSwap()" id="newOrderBtn">Зробити нове замовлення</button>
+  <div class="nav">
+    <button type="button" id="navSwap" class="nav-btn active" onclick="switchTab('swap', this)">🚀 Обмін</button>
+    <button type="button" id="navRev" class="nav-btn" onclick="switchTab('rev', this)">⭐️ Відгуки</button>
   </div>
-</div>
-
-<div id="tab-rev" class="tab">
-  <div class="hero-card">
-    <div class="rate-big" style="font-size: 22px;" id="revTitle">⭐️ Відгуки клієнтів</div>
-    <p style="font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 14px;" id="revDesc">
-      Кожне виконане замовлення автоматично публікується у нашому Telegram-каналі з реальними відгуками покупців.
-    </p>
-    <button class="main-btn" onclick="openReviews()" id="revBtn">Відкрити канал відгуків ↗️</button>
-  </div>
-</div>
-
-<div class="nav">
-  <button class="nav-btn active" onclick="switchTab('swap', this)"><span class="nav-ico">🚀</span><span id="navSwap">Обмін</span></button>
-  <button class="nav-btn" onclick="switchTab('rev', this)"><span class="nav-ico">⭐️</span><span id="navRev">Відгуки</span></button>
-</div>
-
-<script>
-  const WORKER_URL = "https://yellow-shadow-ad5fnovadrop-pay.k96362933.workers.dev";
-
-  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-  if (tg) tg.expand();
-
-  const params = new URLSearchParams(window.location.search);
-  const CFG = {
-    star: parseFloat(params.get('star')) || 0.85,
-    ton: parseFloat(params.get('ton')) || 54.0,
-    sStock: params.get('ss') || '5000',
-    tStock: params.get('st') || '100',
-    card: params.get('card') || '',
-    revUrl: params.get('rev') || 'https://t.me/NovaDrop227_reviews',
-    un: params.get('un') || '',
-    uid: params.get('uid') || '0'
-  };
-
-  let mode = 'stars';
-  let lang = 'uk';
-  let exactPrice = 0;
-
-  const I18N = {
-    uk: {
-      sub: 'Миттєвий обмін TON та Stars', rate: 'Актуальний курс', cur: 'грн',
-      stock: 'В наявності', time: '⚡️ ~1–5 хв', qStar: 'Кількість зірок', qTon: 'Кількість TON',
-      limStar: 'від 50 до 5000', limTon: 'від 1 до 1000',
-      tStar: 'Отримувач (@username)', tTon: 'Ваш TON-гаманець', self: '👤 Собі',
-      pay: 'До сплати (Картка)', fee: 'Комісія 0%', buy: 'Перейти до оплати →',
-      t2: 'Прийом заявок', t3: 'Без комісій',
-      payTitle: 'Оплата замовлення', otherLbl: 'Номер картки для переказу',
-      copy: '📋 Копіювати', copied: '✅ Скопійовано!',
-      recLbl: 'Скріншот чеку про оплату', pickFile: '📸 Натисніть, щоб обрати скріншот чеку',
-      sendRec: '✅ Я оплатив (Надіслати чек)', sending: '⏳ Надсилаємо чек...',
-      backPay: '⬅️ Назад до вибору', waitT: 'Чек прийнято!',
-      waitD: 'Очікуйте зарахування протягом 1–5 хвилин. Сповіщення про виконання прийде вам у чат з ботом!',
-      newOrd: 'Зробити нове замовлення', revTitle: '⭐️ Відгуки клієнтів',
-      revDesc: 'Кожне виконане замовлення автоматично публікується у нашому Telegram-каналі з реальними відгуками покупців.',
-      revBtn: 'Відкрити канал відгуків ↗️', navSwap: 'Обмін', navRev: 'Відгуки'
-    },
-    ru: {
-      sub: 'Мгновенный обмен TON и Stars', rate: 'Актуальный курс', cur: 'грн',
-      stock: 'В наличии', time: '⚡️ ~1–5 мин', qStar: 'Количество звёзд', qTon: 'Количество TON',
-      limStar: 'от 50 до 5000', limTon: 'от 1 до 1000',
-      tStar: 'Получатель (@username)', tTon: 'Ваш TON-кошелёк', self: '👤 Себе',
-      pay: 'К оплате (Карта)', fee: 'Комиссия 0%', buy: 'Перейти к оплате →',
-      t2: 'Приём заявок', t3: 'Без комиссий',
-      payTitle: 'Оплата заказа', otherLbl: 'Номер карты для перевода',
-      copy: '📋 Копировать', copied: '✅ Скопировано!',
-      recLbl: 'Скриншот чека об оплате', pickFile: '📸 Нажмите, чтобы выбрать скриншот чека',
-      sendRec: '✅ Я оплатил (Отправить чек)', sending: '⏳ Отправляем чек...',
-      backPay: '⬅️ Назад к выбору', waitT: 'Чек принят!',
-      waitD: 'Ожидайте зачисления в течение 1–5 минут. Уведомление придёт вам в чат с ботом!',
-      newOrd: 'Сделать новый заказ', revTitle: '⭐️ Отзывы клиентов',
-      revDesc: 'Каждый выполненный заказ автоматически публикуется в нашем Telegram-канале с реальными отзывами покупателей.',
-      revBtn: 'Открыть канал отзывов ↗️', navSwap: 'Обмен', navRev: 'Отзывы'
-    },
-    en: {
-      sub: 'Instant TON & Stars Exchange', rate: 'Current Rate', cur: 'UAH',
-      stock: 'In stock', time: '⚡️ ~1–5 min', qStar: 'Stars Amount', qTon: 'TON Amount',
-      limStar: '50 to 5000', limTon: '1 to 1000',
-      tStar: 'Recipient (@username)', tTon: 'Your TON Wallet', self: '👤 For me',
-      pay: 'Total Due (Card)', fee: '0% Fee', buy: 'Proceed to Payment →',
-      t2: '24/7 Orders', t3: 'Zero Fees',
-      payTitle: 'Order Payment', otherLbl: 'Card number for transfer',
-      copy: '📋 Copy', copied: '✅ Copied!',
-      recLbl: 'Payment Receipt Screenshot', pickFile: '📸 Tap to select receipt screenshot',
-      sendRec: '✅ I Paid (Send Receipt)', sending: '⏳ Sending receipt...',
-      backPay: '⬅️ Back to selection', waitT: 'Receipt Received!',
-      waitD: 'Please wait 1–5 minutes for delivery. You will get a notification in the bot chat!',
-      newOrd: 'Make a new order', revTitle: '⭐️ Customer Reviews',
-      revDesc: 'Every completed order is automatically posted to our Telegram channel with real buyer reviews.',
-      revBtn: 'Open Reviews Channel ↗️', navSwap: 'Exchange', navRev: 'Reviews'
-    }
-  };
-
-  function setLang(l, btn) {
-    lang = l;
-    document.querySelectorAll('.l-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    const tr = I18N[lang];
-    document.getElementById('subTitle').innerText = tr.sub;
-    document.getElementById('rateLabel').innerText = tr.rate;
-    document.getElementById('timeChip').innerText = tr.time;
-    document.getElementById('selfBtn').innerText = tr.self;
-    document.getElementById('payLabel').innerText = tr.pay;
-    document.getElementById('feeLabel').innerText = tr.fee;
-    document.getElementById('buyBtn').innerText = tr.buy;
-    document.getElementById('t2').innerText = tr.t2;
-    document.getElementById('t3').innerText = tr.t3;
-    document.getElementById('payScreenTitle').innerText = tr.payTitle;
-    document.getElementById('otherBankLbl').innerText = tr.otherLbl;
-    document.getElementById('copyBtn').innerText = tr.copy;
-    document.getElementById('receiptLbl').innerText = tr.recLbl;
-    document.getElementById('sendRecBtn').innerText = tr.sendRec;
-    document.getElementById('backPayBtn').innerText = tr.backPay;
-    document.getElementById('waitTitle').innerText = tr.waitT;
-    document.getElementById('waitDesc').innerText = tr.waitD;
-    document.getElementById('newOrderBtn').innerText = tr.newOrd;
-    document.getElementById('revTitle').innerText = tr.revTitle;
-    document.getElementById('revDesc').innerText = tr.revDesc;
-    document.getElementById('revBtn').innerText = tr.revBtn;
-    document.getElementById('navSwap').innerText = tr.navSwap;
-    document.getElementById('navRev').innerText = tr.navRev;
-    setMode(mode, true);
-  }
-
-  function setMode(m, keepValues) {
-    mode = m;
-    const tr = I18N[lang];
-    document.body.classList.toggle('ton-mode', m === 'ton');
-    document.getElementById('sw-stars').classList.toggle('active', m === 'stars');
-    document.getElementById('sw-ton').classList.toggle('active', m === 'ton');
-
-    const qInput = document.getElementById('qtyInput');
-    const tInput = document.getElementById('targetInput');
-    const qGrid = document.getElementById('quickGrid');
-
-    if (m === 'stars') {
-      document.getElementById('rateDisplay').innerText = `100 ⭐️ = ${(CFG.star * 100).toFixed(2)} ${tr.cur}`;
-      document.getElementById('stockChip').innerText = `📦 ${tr.stock}: ${CFG.sStock} ⭐️`;
-      document.getElementById('qtyLabel').innerText = tr.qStar;
-      document.getElementById('limLabel').innerText = tr.limStar;
-      document.getElementById('targetLabel').innerText = tr.tStar;
-      document.getElementById('selfBtn').style.display = 'inline-block';
-      if (!keepValues) { qInput.value = 100; tInput.value = ''; }
-      tInput.placeholder = '@username';
-      qGrid.innerHTML = [50, 100, 500, 1000].map(v => `<button class="q-btn" onclick="setQty(${v})">${v} ⭐️</button>`).join('');
-    } else {
-      document.getElementById('rateDisplay').innerText = `1 TON = ${CFG.ton.toFixed(2)} ${tr.cur}`;
-      document.getElementById('stockChip').innerText = `📦 ${tr.stock}: ${CFG.tStock} TON`;
-      document.getElementById('qtyLabel').innerText = tr.qTon;
-      document.getElementById('limLabel').innerText = tr.limTon;
-      document.getElementById('targetLabel').innerText = tr.tTon;
-      document.getElementById('selfBtn').style.display = 'none';
-      if (!keepValues) { qInput.value = 2; tInput.value = ''; }
-      tInput.placeholder = 'UQ... / EQ...';
-      qGrid.innerHTML = [1, 5, 10, 50].map(v => `<button class="q-btn" onclick="setQty(${v})">${v} TON</button>`).join('');
-    }
-    calcTotal();
-  }
-
-  function setQty(v) {
-    document.getElementById('qtyInput').value = v;
-    calcTotal();
-  }
-
-  function calcTotal() {
-    const tr = I18N[lang];
-    const q = parseFloat(document.getElementById('qtyInput').value) || 0;
-    const rate = mode === 'stars' ? CFG.star : CFG.ton;
-    document.getElementById('totalDisplay').innerText = `${(q * rate).toFixed(2)} ${tr.cur}`;
-  }
-
-  function fillSelf() {
-    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.username : '';
-    const u = tgUser || CFG.un;
-    if (u) {
-      document.getElementById('targetInput').value = u.startsWith('@') ? u : '@' + u;
-    } else {
-      alert('У налаштуваннях Telegram у вас не вказано @username');
-    }
-  }
-
-  function openPayScreen() {
-    const tr = I18N[lang];
-    const qty = parseFloat(document.getElementById('qtyInput').value);
-    const target = document.getElementById('targetInput').value.trim();
-
-    if (mode === 'stars') {
-      if (!qty || qty < 50 || qty > 5000) return alert('50 - 5000 Stars');
-      if (!target.startsWith('@')) return alert('@username!');
-    } else {
-      if (!qty || qty < 1 || qty > 1000) return alert('1 - 1000 TON');
-      if (target.length < 20) return alert('TON wallet!');
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
     }
 
-    const rate = mode === 'stars' ? CFG.star : CFG.ton;
-    const rndCents = (Math.floor(Math.random() * 89) + 10) / 100;
-    exactPrice = (qty * rate + rndCents).toFixed(2);
-    document.getElementById('exactPriceDisplay').innerText = `${exactPrice} ${tr.cur}`;
-    document.getElementById('cardNumText').innerText = CFG.card || '4441 1144 •••• ••••';
+    const params = new URLSearchParams(window.location.search);
+    const CFG = {
+      starRate: parseFloat(params.get("star")) || 0.85,
+      tonRate: parseFloat(params.get("ton")) || 54,
+      stockStars: parseInt(params.get("ss"), 10) || 1000,
+      stockTon: parseFloat(params.get("st")) || 50,
+      revUrl: params.get("rev") || "https://t.me/NovaDrop227_reviews",
+      card: params.get("card") || "",
+      jar: params.get("jar") || "",
+      un: params.get("un") || "",
+      uid: params.get("uid") || ""
+    };
 
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.getElementById('tab-pay').classList.add('active');
-  }
-
-  function backToSwap() {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.getElementById('tab-swap').classList.add('active');
-  }
-
-  function copyCard() {
-    navigator.clipboard.writeText(CFG.card);
-    document.getElementById('copyBtn').innerText = I18N[lang].copied;
-    setTimeout(() => { document.getElementById('copyBtn').innerText = I18N[lang].copy; }, 2000);
-  }
-
-  function onFilePick(inp) {
-    const lbl = document.getElementById('fileLabel');
-    if (inp.files && inp.files[0]) {
-      lbl.innerText = '✅ ' + inp.files[0].name;
-      lbl.classList.add('has-file');
-    }
-  }
-
-  async function sendReceipt() {
-    const tr = I18N[lang];
-    const fileInp = document.getElementById('receiptFile');
-    if (!fileInp.files || !fileInp.files[0]) return alert(tr.pickFile);
-
-    const btn = document.getElementById('sendRecBtn');
-    btn.disabled = true;
-    btn.innerText = tr.sending;
-
-    const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : {};
-    const fd = new FormData();
-    fd.append('uid', u.id || CFG.uid || '0');
-    fd.append('uname', u.username || CFG.un || u.first_name || 'user');
-    fd.append('item', mode);
-    fd.append('qty', document.getElementById('qtyInput').value);
-    fd.append('target', document.getElementById('targetInput').value.trim());
-    fd.append('price', exactPrice);
-    fd.append('photo', fileInp.files[0]);
-
-    try {
-      const r = await fetch(WORKER_URL, { method: 'POST', body: fd });
-      const res = await r.json();
-      if (res.ok) {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        document.getElementById('tab-wait').classList.add('active');
-        fileInp.value = '';
-        document.getElementById('fileLabel').innerText = tr.pickFile;
-        document.getElementById('fileLabel').classList.remove('has-file');
-      } else {
-        alert('Error: ' + (res.err || 'Telegram API'));
+    const I18N = {
+      uk: {
+        subHdr: "Миттєвий обмін TON та Stars",
+        kStar: "Курс 100 ⭐️",
+        kTon: "Курс 1 TON",
+        kStockS: "В наявності ⭐️",
+        kStockT: "В наявності TON",
+        lblQty: "Кількість",
+        lblTarget: "@username або адреса TON",
+        sumPrefix: "Разом до сплати:",
+        submitBtn: "Оформити замовлення",
+        revTitle: "⭐️ Відгуки клієнтів",
+        revDesc: "Кожне виконане замовлення автоматично публікується у нашому Telegram-каналі з реальними відгуками покупців.",
+        openRevBtn: "Відкрити канал відгуків ↗️",
+        navSwap: "🚀 Обмін",
+        navRev: "⭐️ Відгуки",
+        errQty: "Вкажіть коректну кількість.",
+        errStock: "Недостатньо товару в наявності.",
+        errTarget: "Вкажіть @username (з @) або адресу TON-гаманця."
+      },
+      ru: {
+        subHdr: "Мгновенный обмен TON и Stars",
+        kStar: "Курс 100 ⭐️",
+        kTon: "Курс 1 TON",
+        kStockS: "В наличии ⭐️",
+        kStockT: "В наличии TON",
+        lblQty: "Количество",
+        lblTarget: "@username или адрес TON",
+        sumPrefix: "Итого к оплате:",
+        submitBtn: "Оформить заказ",
+        revTitle: "⭐️ Отзывы клиентов",
+        revDesc: "Каждый выполненный заказ автоматически публикуется в нашем Telegram-канале с реальными отзывами покупателей.",
+        openRevBtn: "Открыть канал отзывов ↗️",
+        navSwap: "🚀 Обмен",
+        navRev: "⭐️ Отзывы",
+        errQty: "Укажите корректное количество.",
+        errStock: "Недостаточно товара в наличии.",
+        errTarget: "Укажите @username (с @) или адрес TON-кошелька."
+      },
+      en: {
+        subHdr: "Instant TON & Stars exchange",
+        kStar: "100 ⭐️ rate",
+        kTon: "1 TON rate",
+        kStockS: "Stars in stock",
+        kStockT: "TON in stock",
+        lblQty: "Amount",
+        lblTarget: "@username or TON address",
+        sumPrefix: "Total to pay:",
+        submitBtn: "Create order",
+        revTitle: "⭐️ Customer reviews",
+        revDesc: "Every completed order is automatically published in our Telegram channel with real buyer reviews.",
+        openRevBtn: "Open reviews channel ↗️",
+        navSwap: "🚀 Swap",
+        navRev: "⭐️ Reviews",
+        errQty: "Please enter a valid amount.",
+        errStock: "Not enough stock available.",
+        errTarget: "Enter @username (starting with @) or a TON wallet address."
       }
-    } catch (e) {
-      alert('Network error: ' + e.message);
+    };
+
+    let curLang = "uk";
+    let curMode = "stars";
+
+    function setLang(lang) {
+      curLang = I18N[lang] ? lang : "uk";
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === curLang);
+      });
+      const tr = I18N[curLang];
+      document.getElementById("subHdr").textContent = tr.subHdr;
+      document.getElementById("kStar").textContent = tr.kStar;
+      document.getElementById("kTon").textContent = tr.kTon;
+      document.getElementById("kStockS").textContent = tr.kStockS;
+      document.getElementById("kStockT").textContent = tr.kStockT;
+      document.getElementById("lblQty").textContent = tr.lblQty;
+      document.getElementById("lblTarget").textContent = tr.lblTarget;
+      document.getElementById("submitOrderBtn").textContent = tr.submitBtn;
+      document.getElementById("revTitle").textContent = tr.revTitle;
+      document.getElementById("revDesc").textContent = tr.revDesc;
+      document.getElementById("openRevBtn").textContent = tr.openRevBtn;
+      document.getElementById("navSwap").textContent = tr.navSwap;
+      document.getElementById("navRev").textContent = tr.navRev;
+      calc();
     }
-    btn.disabled = false;
-    btn.innerText = tr.sendRec;
-  }
 
-  function openReviews() {
-    if (tg) tg.openTelegramLink(CFG.revUrl);
-    else window.open(CFG.revUrl, '_blank');
-  }
+    function renderStats() {
+      document.getElementById("vStar").textContent = (100 * CFG.starRate).toFixed(2) + " грн";
+      document.getElementById("vTon").textContent = CFG.tonRate.toFixed(2) + " грн";
+      document.getElementById("vStockS").textContent = CFG.stockStars + " ⭐️";
+      document.getElementById("vStockT").textContent = CFG.stockTon + " TON";
+    }
 
-  function switchTab(id, el) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('tab-' + id).classList.add('active');
-    el.classList.add('active');
-  }
+    function renderPresets() {
+      const box = document.getElementById("presetsBox");
+      const list = curMode === "stars"
+        ? [{ l: "50 ⭐️", v: 50 }, { l: "100 ⭐️", v: 100 }, { l: "500 ⭐️", v: 500 }, { l: "1000 ⭐️", v: 1000 }]
+        : [{ l: "1 TON", v: 1 }, { l: "5 TON", v: 5 }, { l: "10 TON", v: 10 }, { l: "50 TON", v: 50 }];
+      box.innerHTML = "";
+      list.forEach(item => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "preset-btn";
+        b.textContent = item.l;
+        b.onclick = () => {
+          document.getElementById("qtyInp").value = item.v;
+          calc();
+        };
+        box.appendChild(b);
+      });
+    }
 
-  setMode('stars');
-</script>
+    function setMode(mode) {
+      curMode = mode === "ton" ? "ton" : "stars";
+      document.getElementById("mStars").classList.toggle("active", curMode === "stars");
+      document.getElementById("mTon").classList.toggle("active", curMode === "ton");
+      const qtyInp = document.getElementById("qtyInp");
+      const targetInp = document.getElementById("targetInp");
+      if (curMode === "stars") {
+        qtyInp.value = "100";
+        targetInp.placeholder = CFG.un ? "@" + CFG.un.replace(/^@/, "") : "@username";
+      } else {
+        qtyInp.value = "1";
+        targetInp.placeholder = "UQ... / EQ...";
+      }
+      renderPresets();
+      calc();
+    }
+
+    function calc() {
+      const tr = I18N[curLang];
+      const raw = parseFloat(document.getElementById("qtyInp").value);
+      const sumBox = document.getElementById("sumBox");
+      if (!raw || raw <= 0) {
+        sumBox.textContent = `${tr.sumPrefix} —`;
+        return;
+      }
+      const total = curMode === "stars" ? raw * CFG.starRate : raw * CFG.tonRate;
+      const unit = curMode === "stars" ? `${Math.round(raw)} ⭐️` : `${raw} TON`;
+      sumBox.innerHTML = `<strong>${tr.sumPrefix} ${total.toFixed(2)} грн</strong><br><span style="color:var(--muted)">${unit}</span>`;
+    }
+
+    function switchTab(id, el) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      const tab = document.getElementById("tab-" + id);
+      if (tab) tab.classList.add("active");
+      if (el) el.classList.add("active");
+    }
+
+    function openReviewsChannel(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      let url = (CFG.revUrl || "https://t.me/NovaDrop227_reviews").trim();
+      if (!url.startsWith("http")) {
+        url = "https://t.me/" + url.replace(/^@/, "");
+      }
+      if (tg && typeof tg.openTelegramLink === "function") {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    function sendOrder() {
+      const tr = I18N[curLang];
+      const qty = parseFloat(document.getElementById("qtyInp").value);
+      const target = document.getElementById("targetInp").value.trim();
+
+      if (!qty || qty <= 0) {
+        if (tg && tg.showAlert) tg.showAlert(tr.errQty); else alert(tr.errQty);
+        return;
+      }
+      if (curMode === "stars" && qty > CFG.stockStars) {
+        if (tg && tg.showAlert) tg.showAlert(tr.errStock); else alert(tr.errStock);
+        return;
+      }
+      if (curMode === "ton" && qty > CFG.stockTon) {
+        if (tg && tg.showAlert) tg.showAlert(tr.errStock); else alert(tr.errStock);
+        return;
+      }
+      if (curMode === "stars" && !target.startsWith("@")) {
+        if (tg && tg.showAlert) tg.showAlert(tr.errTarget); else alert(tr.errTarget);
+        return;
+      }
+      if (curMode === "ton" && target.length < 20) {
+        if (tg && tg.showAlert) tg.showAlert(tr.errTarget); else alert(tr.errTarget);
+        return;
+      }
+
+      const payload = JSON.stringify({
+        item: curMode,
+        qty: curMode === "stars" ? Math.round(qty) : qty,
+        target: target
+      });
+
+      if (tg && typeof tg.sendData === "function") {
+        tg.sendData(payload);
+      }
+    }
+
+    renderStats();
+    setMode("stars");
+    setLang("uk");
+  </script>
 </body>
 </html>
