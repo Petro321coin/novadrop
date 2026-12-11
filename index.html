@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>NovaDrop — TON & Stars</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://telegram.org"></script>
 <style>
   :root {
     --bg: #090b14;
@@ -74,7 +74,7 @@
     background: var(--card); border: 1px solid var(--border);
     border-radius: 20px; padding: 16px; margin-bottom: 14px; backdrop-filter: blur(12px);
   }
-  .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
   input[type="number"], input[type="text"] {
     width: 100%; background: rgba(9, 11, 20, 0.7); border: 1px solid var(--border);
     border-radius: 14px; padding: 13px 14px; color: var(--text); font-size: 18px; font-weight: 700; outline: none;
@@ -96,11 +96,27 @@
   .main-btn {
     width: 100%; padding: 16px; border: none; border-radius: 16px;
     background: var(--accent); color: var(--btn-text); font-size: 16px; font-weight: 800;
-    cursor: pointer; box-shadow: 0 6px 22px var(--accent-glow); transition: 0.2s;
+    cursor: pointer; box-shadow: 0 6px 22px var(--accent-glow); transition: 0.2s; margin-bottom: 10px;
   }
   .main-btn:active { transform: scale(0.98); }
+  .sec-btn {
+    width: 100%; padding: 14px; border: 1px solid var(--border); border-radius: 16px;
+    background: rgba(255,255,255,0.06); color: var(--text); font-size: 14px; font-weight: 700;
+    cursor: pointer; margin-bottom: 10px;
+  }
+  .card-box {
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(9, 11, 20, 0.8); border: 1px dashed var(--accent);
+    padding: 12px 14px; border-radius: 14px; margin-top: 8px;
+  }
+  .file-label {
+    display: block; width: 100%; padding: 18px; border: 2px dashed var(--border);
+    border-radius: 16px; text-align: center; cursor: pointer; color: var(--muted);
+    font-size: 14px; font-weight: 600; margin-top: 6px;
+  }
+  .file-label.has-file { border-color: #22c55e; color: #22c55e; background: rgba(34, 197, 94, 0.08); }
 
-  .trust-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; }
+  .trust-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
   .trust-item { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 6px; text-align: center; }
   .trust-num { font-size: 14px; font-weight: 800; color: var(--text); }
   .trust-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
@@ -172,7 +188,7 @@
     </div>
   </div>
 
-  <button class="main-btn" onclick="submitOrder()" id="buyBtn">Перейти до оплати →</button>
+  <button class="main-btn" onclick="openPayScreen()" id="buyBtn">Перейти до оплати →</button>
 
   <div class="trust-grid">
     <div class="trust-item"><div class="trust-num">24/7</div><div class="trust-lbl" id="t2">Прийом заявок</div></div>
@@ -180,6 +196,50 @@
   </div>
 </div>
 
+<!-- ЭКРАН ОПЛАТЫ ВНУТРИ MINI APP -->
+<div id="tab-pay" class="tab">
+  <div class="hero-card">
+    <div class="rate-badge"><span class="dot"></span> <span id="payScreenTitle">Оплата замовлення</span></div>
+    <div class="rate-big" id="exactPriceDisplay">85.01 грн</div>
+    <p style="font-size: 13px; color: var(--muted); line-height: 1.4;" id="exactHint">
+      Перекажіть <b>рівно з копійками</b> на Банку Monobank або за номером картки нижче:
+    </p>
+  </div>
+
+  <div class="box">
+    <button class="main-btn" onclick="openJar()" id="jarBtn">💳 Оплатити на Банку Monobank ↗</button>
+    <div id="cardBlock" style="display:none; margin-top: 10px;">
+      <div class="label"><span id="otherBankLbl">Інший укр. банк (картка)</span></div>
+      <div class="card-box">
+        <span id="cardNumText" style="font-weight:800; font-size:15px;"></span>
+        <button class="mini-action" onclick="copyCard()" id="copyBtn">📋 Копіювати</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="label"><span id="receiptLbl">Скріншот чеку про оплату</span></div>
+    <input type="file" id="receiptFile" accept="image/*" style="display:none;" onchange="onFilePick(this)">
+    <label for="receiptFile" class="file-label" id="fileLabel">📸 Натисніть, щоб обрати скріншот чеку</label>
+  </div>
+
+  <button class="main-btn" onclick="sendReceipt()" id="sendRecBtn">✅ Я оплатив (Надіслати чек)</button>
+  <button class="sec-btn" onclick="backToSwap()" id="backPayBtn">⬅️ Назад до вибору</button>
+</div>
+
+<!-- ЭКРАН ОЖИДАНИЯ -->
+<div id="tab-wait" class="tab">
+  <div class="hero-card" style="text-align:center; padding: 28px 16px;">
+    <div style="font-size: 42px; margin-bottom: 10px;">⏳</div>
+    <div class="rate-big" style="font-size: 22px;" id="waitTitle">Чек прийнято!</div>
+    <p style="font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 18px;" id="waitDesc">
+      Очікуйте зарахування протягом 1–5 хвилин. Сповіщення про виконання прийде вам у чат з ботом!
+    </p>
+    <button class="main-btn" onclick="backToSwap()" id="newOrderBtn">Зробити нове замовлення</button>
+  </div>
+</div>
+
+<!-- ВКЛАДКА ОТЗЫВЫ -->
 <div id="tab-rev" class="tab">
   <div class="hero-card">
     <div class="rate-big" style="font-size: 22px;" id="revTitle">⭐️ Відгуки клієнтів</div>
@@ -194,21 +254,26 @@
   <button class="nav-btn active" onclick="switchTab('swap', this)"><span class="nav-ico">🚀</span><span id="navSwap">Обмін</span></button>
   <button class="nav-btn" onclick="switchTab('rev', this)"><span class="nav-ico">⭐️</span><span id="navRev">Відгуки</span></button>
 </div>
+
 <script>
+  const WORKER_URL = "https://workers.dev";
   const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
   if (tg) tg.expand();
 
   const params = new URLSearchParams(window.location.search);
-  const RATES = {
+  const CFG = {
     star: parseFloat(params.get('star')) || 0.85,
     ton: parseFloat(params.get('ton')) || 54.0,
     sStock: params.get('ss') || '5000',
     tStock: params.get('st') || '100',
+    jar: params.get('jar') || 'https://monobank.ua',
+    card: params.get('card') || '',
     revUrl: params.get('rev') || 'https://t.me'
   };
 
   let mode = 'stars';
   let lang = 'uk';
+  let exactPrice = 0;
 
   const I18N = {
     uk: {
@@ -218,7 +283,13 @@
       tStar: 'Отримувач (@username)', tTon: 'Ваш TON-гаманець', self: '👤 Собі',
       pay: 'До сплати (Monobank / Картка)', fee: 'Комісія 0%', buy: 'Перейти до оплати →',
       t2: 'Прийом заявок', t3: 'Без комісій',
-      revTitle: '⭐️ Відгуки клієнтів',
+      payTitle: 'Оплата замовлення', jarBtn: '💳 Оплатити на Банку Monobank ↗',
+      otherLbl: 'Інший укр. банк (картка)', copy: '📋 Копіювати', copied: '✅ Скопійовано!',
+      recLbl: 'Скріншот чеку про оплату', pickFile: '📸 Натисніть, щоб обрати скріншот чеку',
+      sendRec: '✅ Я оплатив (Надіслати чек)', sending: '⏳ Надсилаємо чек...',
+      backPay: '⬅️ Назад до вибору', waitT: 'Чек прийнято!',
+      waitD: 'Очікуйте зарахування протягом 1–5 хвилин. Сповіщення прийде вам у чат з ботом!',
+      newOrd: 'Зробити нове замовлення', revTitle: '⭐️ Відгуки клієнтів',
       revDesc: 'Кожне виконане замовлення автоматично публікується у нашому Telegram-каналі з реальними відгуками покупців.',
       revBtn: 'Відкрити канал відгуків ↗', navSwap: 'Обмін', navRev: 'Відгуки'
     },
@@ -229,7 +300,13 @@
       tStar: 'Получатель (@username)', tTon: 'Ваш TON-кошелёк', self: '👤 Себе',
       pay: 'К оплате (Monobank / Карта)', fee: 'Комиссия 0%', buy: 'Перейти к оплате →',
       t2: 'Приём заявок', t3: 'Без комиссий',
-      revTitle: '⭐️ Отзывы клиентов',
+      payTitle: 'Оплата заказа', jarBtn: '💳 Оплатить на Банку Monobank ↗',
+      otherLbl: 'Другой укр. банк (карта)', copy: '📋 Копировать', copied: '✅ Скопировано!',
+      recLbl: 'Скриншот чека об оплате', pickFile: '📸 Нажмите, чтобы выбрать скриншот чека',
+      sendRec: '✅ Я оплатил (Отправить чек)', sending: '⏳ Отправляем чек...',
+      backPay: '⬅️ Назад к выбору', waitT: 'Чек принят!',
+      waitD: 'Ожидайте зачисления в течение 1–5 минут. Уведомление придёт вам в чат с ботом!',
+      newOrd: 'Сделать новый заказ', revTitle: '⭐️ Отзывы клиентов',
       revDesc: 'Каждый выполненный заказ автоматически публикуется в нашем Telegram-канале с реальными отзывами покупателей.',
       revBtn: 'Открыть канал отзывов ↗', navSwap: 'Обмен', navRev: 'Отзывы'
     },
@@ -240,7 +317,13 @@
       tStar: 'Recipient (@username)', tTon: 'Your TON Wallet', self: '👤 For me',
       pay: 'Total Due (Monobank / Card)', fee: '0% Fee', buy: 'Proceed to Payment →',
       t2: '24/7 Orders', t3: 'Zero Fees',
-      revTitle: '⭐️ Customer Reviews',
+      payTitle: 'Order Payment', jarBtn: '💳 Pay via Monobank Jar ↗',
+      otherLbl: 'Other UA bank (card)', copy: '📋 Copy', copied: '✅ Copied!',
+      recLbl: 'Payment Receipt Screenshot', pickFile: '📸 Tap to select receipt screenshot',
+      sendRec: '✅ I Paid (Send Receipt)', sending: '⏳ Sending receipt...',
+      backPay: '⬅️ Back to selection', waitT: 'Receipt Received!',
+      waitD: 'Please wait 1–5 minutes for delivery. You will get a notification in the bot chat!',
+      newOrd: 'Make a new order', revTitle: '⭐️ Customer Reviews',
       revDesc: 'Every completed order is automatically posted to our Telegram channel with real buyer reviews.',
       revBtn: 'Open Reviews Channel ↗', navSwap: 'Exchange', navRev: 'Reviews'
     }
@@ -260,6 +343,16 @@
     document.getElementById('buyBtn').innerText = tr.buy;
     document.getElementById('t2').innerText = tr.t2;
     document.getElementById('t3').innerText = tr.t3;
+    document.getElementById('payScreenTitle').innerText = tr.payTitle;
+    document.getElementById('jarBtn').innerText = tr.jarBtn;
+    document.getElementById('otherBankLbl').innerText = tr.otherLbl;
+    document.getElementById('copyBtn').innerText = tr.copy;
+    document.getElementById('receiptLbl').innerText = tr.recLbl;
+    document.getElementById('sendRecBtn').innerText = tr.sendRec;
+    document.getElementById('backPayBtn').innerText = tr.backPay;
+    document.getElementById('waitTitle').innerText = tr.waitT;
+    document.getElementById('waitDesc').innerText = tr.waitD;
+    document.getElementById('newOrderBtn').innerText = tr.newOrd;
     document.getElementById('revTitle').innerText = tr.revTitle;
     document.getElementById('revDesc').innerText = tr.revDesc;
     document.getElementById('revBtn').innerText = tr.revBtn;
@@ -280,8 +373,8 @@
     const qGrid = document.getElementById('quickGrid');
 
     if (m === 'stars') {
-      document.getElementById('rateDisplay').innerText = `100 ⭐️ = ${(RATES.star * 100).toFixed(2)} ${tr.cur}`;
-      document.getElementById('stockChip').innerText = `📦 ${tr.stock}: ${RATES.sStock} ⭐️`;
+      document.getElementById('rateDisplay').innerText = `100 ⭐️ = ${(CFG.star * 100).toFixed(2)} ${tr.cur}`;
+      document.getElementById('stockChip').innerText = `📦 ${tr.stock}: ${CFG.sStock} ⭐️`;
       document.getElementById('qtyLabel').innerText = tr.qStar;
       document.getElementById('limLabel').innerText = tr.limStar;
       document.getElementById('targetLabel').innerText = tr.tStar;
@@ -290,69 +383,10 @@
       tInput.placeholder = '@username';
       qGrid.innerHTML = Array.of(50, 100, 500, 1000).map(v => `<button class="q-btn" onclick="setQty(${v})">${v} ⭐️</button>`).join('');
     } else {
-      document.getElementById('rateDisplay').innerText = `1 TON = ${RATES.ton.toFixed(2)} ${tr.cur}`;
-      document.getElementById('stockChip').innerText = `📦 ${tr.stock}: ${RATES.tStock} TON`;
+      document.getElementById('rateDisplay').innerText = `1 TON = ${CFG.ton.toFixed(2)} ${tr.cur}`;
+      document.getElementById('stockChip').innerText = `📦 ${tr.stock}: ${CFG.tStock} TON`;
       document.getElementById('qtyLabel').innerText = tr.qTon;
       document.getElementById('limLabel').innerText = tr.limTon;
       document.getElementById('targetLabel').innerText = tr.tTon;
       document.getElementById('selfBtn').style.display = 'none';
       if (!keepValues) { qInput.value = 2; tInput.value = ''; }
-      tInput.placeholder = 'UQ... / EQ...';
-      qGrid.innerHTML = Array.of(1, 5, 10, 50).map(v => `<button class="q-btn" onclick="setQty(${v})">${v} TON</button>`).join('');
-    }
-    calcTotal();
-  }
-
-  function setQty(v) {
-    document.getElementById('qtyInput').value = v;
-    calcTotal();
-  }
-
-  function calcTotal() {
-    const tr = I18N[lang];
-    const q = parseFloat(document.getElementById('qtyInput').value) || 0;
-    const rate = mode === 'stars' ? RATES.star : RATES.ton;
-    document.getElementById('totalDisplay').innerText = `${(q * rate).toFixed(2)} ${tr.cur}`;
-  }
-
-  function fillSelf() {
-    const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.username : '';
-    if (u) document.getElementById('targetInput').value = '@' + u;
-    else alert('У вас не встановлено @username у Telegram');
-  }
-
-  function submitOrder() {
-    const qty = parseFloat(document.getElementById('qtyInput').value);
-    const target = document.getElementById('targetInput').value.trim();
-
-    if (mode === 'stars') {
-      if (!qty || qty < 50 || qty > 5000) return alert('50 - 5000 Stars');
-      if (!target.startsWith('@')) return alert('@username!');
-    } else {
-      if (!qty || qty < 1 || qty > 1000) return alert('1 - 1000 TON');
-      if (target.length < 20) return alert('TON wallet!');
-    }
-
-    if (tg) {
-      tg.sendData(JSON.stringify({ action: 'order', item: mode, qty: qty, target: target }));
-    } else {
-      alert(`Тест: ${mode} | ${qty} | ${target}`);
-    }
-  }
-
-  function openReviews() {
-    if (tg) tg.openTelegramLink(RATES.revUrl);
-    else window.open(RATES.revUrl, '_blank');
-  }
-
-  function switchTab(id, el) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('tab-' + id).classList.add('active');
-    el.classList.add('active');
-  }
-
-  setMode('stars');
-</script>
-</body>
-</html>
