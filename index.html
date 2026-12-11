@@ -263,7 +263,9 @@
     tStock: params.get('st') || '100',
     card: params.get('card') || '',
     revUrl: params.get('rev') || 'https://t.me',
-    un: params.get('un') || ''
+    un: params.get('un') || '',
+        uid: params.get('uid') || '0'
+
   };
 
   let mode = 'stars';
@@ -465,7 +467,7 @@
 
     const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : {};
     const fd = new FormData();
-    fd.append('uid', u.id || '0');
+        fd.append('uid', u.id || CFG.uid || '0');
     fd.append('uname', u.username || CFG.un || u.first_name || 'user');
     fd.append('item', mode);
     fd.append('qty', document.getElementById('qtyInput').value);
