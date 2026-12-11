@@ -181,7 +181,7 @@
   </div>
 
   <div class="box">
-    <div class="label"><span id="payLabel">До сплати (Monobank / Картка)</span></div>
+    <div class="label"><span id="payLabel">До сплати (Картка)</span></div>
     <div class="total-row">
       <span style="color: var(--muted); font-size: 13px;" id="feeLabel">Комісія 0%</span>
       <span class="total-val" id="totalDisplay">85.00 грн</span>
@@ -196,24 +196,20 @@
   </div>
 </div>
 
-<!-- ЭКРАН ОПЛАТЫ ВНУТРИ MINI APP -->
 <div id="tab-pay" class="tab">
   <div class="hero-card">
     <div class="rate-badge"><span class="dot"></span> <span id="payScreenTitle">Оплата замовлення</span></div>
     <div class="rate-big" id="exactPriceDisplay">85.01 грн</div>
     <p style="font-size: 13px; color: var(--muted); line-height: 1.4;" id="exactHint">
-      Перекажіть <b>рівно з копійками</b> на Банку Monobank або за номером картки нижче:
+      Перекажіть <b>рівно з копійками</b> на картку нижче:
     </p>
   </div>
 
   <div class="box">
-    <button class="main-btn" onclick="openJar()" id="jarBtn">💳 Оплатити на Банку Monobank ↗</button>
-    <div id="cardBlock" style="display:none; margin-top: 10px;">
-      <div class="label"><span id="otherBankLbl">Інший укр. банк (картка)</span></div>
-      <div class="card-box">
-        <span id="cardNumText" style="font-weight:800; font-size:15px;"></span>
-        <button class="mini-action" onclick="copyCard()" id="copyBtn">📋 Копіювати</button>
-      </div>
+    <div class="label"><span id="otherBankLbl">Номер картки для переказу</span></div>
+    <div class="card-box">
+      <span id="cardNumText" style="font-weight:800; font-size:16px; letter-spacing: 0.5px;"></span>
+      <button class="mini-action" onclick="copyCard()" id="copyBtn">📋 Копіювати</button>
     </div>
   </div>
 
@@ -227,7 +223,6 @@
   <button class="sec-btn" onclick="backToSwap()" id="backPayBtn">⬅️ Назад до вибору</button>
 </div>
 
-<!-- ЭКРАН ОЖИДАНИЯ -->
 <div id="tab-wait" class="tab">
   <div class="hero-card" style="text-align:center; padding: 28px 16px;">
     <div style="font-size: 42px; margin-bottom: 10px;">⏳</div>
@@ -239,7 +234,6 @@
   </div>
 </div>
 
-<!-- ВКЛАДКА ОТЗЫВЫ -->
 <div id="tab-rev" class="tab">
   <div class="hero-card">
     <div class="rate-big" style="font-size: 22px;" id="revTitle">⭐️ Відгуки клієнтів</div>
@@ -256,7 +250,8 @@
 </div>
 
 <script>
-  const WORKER_URL = "https://workers.dev";
+  const WORKER_URL = "https://yellow-shadow-ad5fnovadrop-pay.k96362933.workers.dev";
+
   const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
   if (tg) tg.expand();
 
@@ -266,9 +261,9 @@
     ton: parseFloat(params.get('ton')) || 54.0,
     sStock: params.get('ss') || '5000',
     tStock: params.get('st') || '100',
-    jar: params.get('jar') || 'https://monobank.ua',
     card: params.get('card') || '',
-    revUrl: params.get('rev') || 'https://t.me'
+    revUrl: params.get('rev') || 'https://t.me',
+    un: params.get('un') || ''
   };
 
   let mode = 'stars';
@@ -281,10 +276,10 @@
       stock: 'В наявності', time: '⚡ ~1–5 хв', qStar: 'Кількість зірок', qTon: 'Кількість TON',
       limStar: 'від 50 до 5000', limTon: 'від 1 до 1000',
       tStar: 'Отримувач (@username)', tTon: 'Ваш TON-гаманець', self: '👤 Собі',
-      pay: 'До сплати (Monobank / Картка)', fee: 'Комісія 0%', buy: 'Перейти до оплати →',
+      pay: 'До сплати (Картка)', fee: 'Комісія 0%', buy: 'Перейти до оплати →',
       t2: 'Прийом заявок', t3: 'Без комісій',
-      payTitle: 'Оплата замовлення', jarBtn: '💳 Оплатити на Банку Monobank ↗',
-      otherLbl: 'Інший укр. банк (картка)', copy: '📋 Копіювати', copied: '✅ Скопійовано!',
+      payTitle: 'Оплата замовлення', otherLbl: 'Номер картки для переказу',
+      copy: '📋 Копіювати', copied: '✅ Скопійовано!',
       recLbl: 'Скріншот чеку про оплату', pickFile: '📸 Натисніть, щоб обрати скріншот чеку',
       sendRec: '✅ Я оплатив (Надіслати чек)', sending: '⏳ Надсилаємо чек...',
       backPay: '⬅️ Назад до вибору', waitT: 'Чек прийнято!',
@@ -298,10 +293,10 @@
       stock: 'В наличии', time: '⚡ ~1–5 мин', qStar: 'Количество звёзд', qTon: 'Количество TON',
       limStar: 'от 50 до 5000', limTon: 'от 1 до 1000',
       tStar: 'Получатель (@username)', tTon: 'Ваш TON-кошелёк', self: '👤 Себе',
-      pay: 'К оплате (Monobank / Карта)', fee: 'Комиссия 0%', buy: 'Перейти к оплате →',
+      pay: 'К оплате (Карта)', fee: 'Комиссия 0%', buy: 'Перейти к оплате →',
       t2: 'Приём заявок', t3: 'Без комиссий',
-      payTitle: 'Оплата заказа', jarBtn: '💳 Оплатить на Банку Monobank ↗',
-      otherLbl: 'Другой укр. банк (карта)', copy: '📋 Копировать', copied: '✅ Скопировано!',
+      payTitle: 'Оплата заказа', otherLbl: 'Номер карты для перевода',
+      copy: '📋 Копировать', copied: '✅ Скопировано!',
       recLbl: 'Скриншот чека об оплате', pickFile: '📸 Нажмите, чтобы выбрать скриншот чека',
       sendRec: '✅ Я оплатил (Отправить чек)', sending: '⏳ Отправляем чек...',
       backPay: '⬅️ Назад к выбору', waitT: 'Чек принят!',
@@ -315,10 +310,10 @@
       stock: 'In stock', time: '⚡ ~1–5 min', qStar: 'Stars Amount', qTon: 'TON Amount',
       limStar: '50 to 5000', limTon: '1 to 1000',
       tStar: 'Recipient (@username)', tTon: 'Your TON Wallet', self: '👤 For me',
-      pay: 'Total Due (Monobank / Card)', fee: '0% Fee', buy: 'Proceed to Payment →',
+      pay: 'Total Due (Card)', fee: '0% Fee', buy: 'Proceed to Payment →',
       t2: '24/7 Orders', t3: 'Zero Fees',
-      payTitle: 'Order Payment', jarBtn: '💳 Pay via Monobank Jar ↗',
-      otherLbl: 'Other UA bank (card)', copy: '📋 Copy', copied: '✅ Copied!',
+      payTitle: 'Order Payment', otherLbl: 'Card number for transfer',
+      copy: '📋 Copy', copied: '✅ Copied!',
       recLbl: 'Payment Receipt Screenshot', pickFile: '📸 Tap to select receipt screenshot',
       sendRec: '✅ I Paid (Send Receipt)', sending: '⏳ Sending receipt...',
       backPay: '⬅️ Back to selection', waitT: 'Receipt Received!',
@@ -344,7 +339,6 @@
     document.getElementById('t2').innerText = tr.t2;
     document.getElementById('t3').innerText = tr.t3;
     document.getElementById('payScreenTitle').innerText = tr.payTitle;
-    document.getElementById('jarBtn').innerText = tr.jarBtn;
     document.getElementById('otherBankLbl').innerText = tr.otherLbl;
     document.getElementById('copyBtn').innerText = tr.copy;
     document.getElementById('receiptLbl').innerText = tr.recLbl;
@@ -409,9 +403,13 @@
   }
 
   function fillSelf() {
-    const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.username : '';
-    if (u) document.getElementById('targetInput').value = '@' + u;
-    else alert('У вас не встановлено @username у Telegram');
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.username : '';
+    const u = tgUser || CFG.un;
+    if (u) {
+      document.getElementById('targetInput').value = u.startsWith('@') ? u : '@' + u;
+    } else {
+      alert('У налаштуваннях Telegram у вас не вказано @username');
+    }
   }
 
   function openPayScreen() {
@@ -431,13 +429,7 @@
     const rndCents = (Math.floor(Math.random() * 89) + 10) / 100;
     exactPrice = (qty * rate + rndCents).toFixed(2);
     document.getElementById('exactPriceDisplay').innerText = `${exactPrice} ${tr.cur}`;
-
-    if (CFG.card) {
-      document.getElementById('cardBlock').style.display = 'block';
-      document.getElementById('cardNumText').innerText = CFG.card;
-    } else {
-      document.getElementById('cardBlock').style.display = 'none';
-    }
+    document.getElementById('cardNumText').innerText = CFG.card || '4441 1144 •••• ••••';
 
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     document.getElementById('tab-pay').classList.add('active');
@@ -446,11 +438,6 @@
   function backToSwap() {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     document.getElementById('tab-swap').classList.add('active');
-  }
-
-  function openJar() {
-    if (tg) tg.openLink(CFG.jar);
-    else window.open(CFG.jar, '_blank');
   }
 
   function copyCard() {
@@ -479,7 +466,7 @@
     const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : {};
     const fd = new FormData();
     fd.append('uid', u.id || '0');
-    fd.append('uname', u.username || u.first_name || 'user');
+    fd.append('uname', u.username || CFG.un || u.first_name || 'user');
     fd.append('item', mode);
     fd.append('qty', document.getElementById('qtyInput').value);
     fd.append('target', document.getElementById('targetInput').value.trim());
