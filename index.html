@@ -390,3 +390,134 @@
       document.getElementById('targetLabel').innerText = tr.tTon;
       document.getElementById('selfBtn').style.display = 'none';
       if (!keepValues) { qInput.value = 2; tInput.value = ''; }
+      tInput.placeholder = 'UQ... / EQ...';
+      qGrid.innerHTML = Array.of(1, 5, 10, 50).map(v => `<button class="q-btn" onclick="setQty(${v})">${v} TON</button>`).join('');
+    }
+    calcTotal();
+  }
+
+  function setQty(v) {
+    document.getElementById('qtyInput').value = v;
+    calcTotal();
+  }
+
+  function calcTotal() {
+    const tr = I18N[lang];
+    const q = parseFloat(document.getElementById('qtyInput').value) || 0;
+    const rate = mode === 'stars' ? CFG.star : CFG.ton;
+    document.getElementById('totalDisplay').innerText = `${(q * rate).toFixed(2)} ${tr.cur}`;
+  }
+
+  function fillSelf() {
+    const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.username : '';
+    if (u) document.getElementById('targetInput').value = '@' + u;
+    else alert('У вас не встановлено @username у Telegram');
+  }
+
+  function openPayScreen() {
+    const tr = I18N[lang];
+    const qty = parseFloat(document.getElementById('qtyInput').value);
+    const target = document.getElementById('targetInput').value.trim();
+
+    if (mode === 'stars') {
+      if (!qty || qty < 50 || qty > 5000) return alert('50 - 5000 Stars');
+      if (!target.startsWith('@')) return alert('@username!');
+    } else {
+      if (!qty || qty < 1 || qty > 1000) return alert('1 - 1000 TON');
+      if (target.length < 20) return alert('TON wallet!');
+    }
+
+    const rate = mode === 'stars' ? CFG.star : CFG.ton;
+    const rndCents = (Math.floor(Math.random() * 89) + 10) / 100;
+    exactPrice = (qty * rate + rndCents).toFixed(2);
+    document.getElementById('exactPriceDisplay').innerText = `${exactPrice} ${tr.cur}`;
+
+    if (CFG.card) {
+      document.getElementById('cardBlock').style.display = 'block';
+      document.getElementById('cardNumText').innerText = CFG.card;
+    } else {
+      document.getElementById('cardBlock').style.display = 'none';
+    }
+
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-pay').classList.add('active');
+  }
+
+  function backToSwap() {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-swap').classList.add('active');
+  }
+
+  function openJar() {
+    if (tg) tg.openLink(CFG.jar);
+    else window.open(CFG.jar, '_blank');
+  }
+
+  function copyCard() {
+    navigator.clipboard.writeText(CFG.card);
+    document.getElementById('copyBtn').innerText = I18N[lang].copied;
+    setTimeout(() => { document.getElementById('copyBtn').innerText = I18N[lang].copy; }, 2000);
+  }
+
+  function onFilePick(inp) {
+    const lbl = document.getElementById('fileLabel');
+    if (inp.files && inp.files[0]) {
+      lbl.innerText = '✅ ' + inp.files[0].name;
+      lbl.classList.add('has-file');
+    }
+  }
+
+  async function sendReceipt() {
+    const tr = I18N[lang];
+    const fileInp = document.getElementById('receiptFile');
+    if (!fileInp.files || !fileInp.files[0]) return alert(tr.pickFile);
+
+    const btn = document.getElementById('sendRecBtn');
+    btn.disabled = true;
+    btn.innerText = tr.sending;
+
+    const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : {};
+    const fd = new FormData();
+    fd.append('uid', u.id || '0');
+    fd.append('uname', u.username || u.first_name || 'user');
+    fd.append('item', mode);
+    fd.append('qty', document.getElementById('qtyInput').value);
+    fd.append('target', document.getElementById('targetInput').value.trim());
+    fd.append('price', exactPrice);
+    fd.append('photo', fileInp.files[0]);
+
+    try {
+      const r = await fetch(WORKER_URL, { method: 'POST', body: fd });
+      const res = await r.json();
+      if (res.ok) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById('tab-wait').classList.add('active');
+        fileInp.value = '';
+        document.getElementById('fileLabel').innerText = tr.pickFile;
+        document.getElementById('fileLabel').classList.remove('has-file');
+      } else {
+        alert('Error: ' + (res.err || 'Telegram API'));
+      }
+    } catch (e) {
+      alert('Network error: ' + e.message);
+    }
+    btn.disabled = false;
+    btn.innerText = tr.sendRec;
+  }
+
+  function openReviews() {
+    if (tg) tg.openTelegramLink(CFG.revUrl);
+    else window.open(CFG.revUrl, '_blank');
+  }
+
+  function switchTab(id, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    el.classList.add('active');
+  }
+
+  setMode('stars');
+</script>
+</body>
+</html>
