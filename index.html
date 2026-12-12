@@ -619,6 +619,7 @@
       stockStars: parseFloat(params.get("stock_stars")) || 100,
       card: (params.get("card") || "").trim(),
       channel: params.get("channel") || "@NovaDrop227_reviews",
+      tgUsername: (params.get("tg_username") || "").trim().replace(/^@/, ""),
       proofName: "",
       lastOrder: null
     };
@@ -658,7 +659,7 @@
         newOrder: "Оформити ще одну заявку",
         reviewsTitle: "Канал відгуків",
         reviewsSub: "Усі відгуки у нашому каналі:",
-        noUsernameHint: "Юзернейм не знайдено в initData — підставлено ID/ім'я, за потреби вкажіть @username."
+        noUsernameHint: "Юзернейм не знайдено — підставлено ID/ім'я, за потреби вкажіть @username."
       },
       ru: {
         back: "Назад",
@@ -694,7 +695,7 @@
         newOrder: "Оформить ещё одну заявку",
         reviewsTitle: "Канал отзывов",
         reviewsSub: "Отзывы в нашем канале:",
-        noUsernameHint: "Юзернейм не найден в initData — подставлен ID/имя, при необходимости укажите @username."
+        noUsernameHint: "Юзернейм не найден — подставлен ID/имя, при необходимости укажите @username."
       },
       en: {
         back: "Back",
@@ -730,7 +731,7 @@
         newOrder: "Place another order",
         reviewsTitle: "Reviews channel",
         reviewsSub: "Reviews in our channel:",
-        noUsernameHint: "Username not found in initData — ID/name filled, enter @username if needed."
+        noUsernameHint: "Username not found — ID/name filled, enter @username if needed."
       }
     };
 
@@ -809,8 +810,12 @@
     }
 
     function fillSelfUsername() {
-      const u = getTgUser();
       const targetEl = document.getElementById("targetInput");
+      if (state.tgUsername) {
+        targetEl.value = `@${state.tgUsername}`;
+        return;
+      }
+      const u = getTgUser();
       if (u && u.username) {
         targetEl.value = u.username.startsWith("@") ? u.username : `@${u.username}`;
         return;
