@@ -89,8 +89,7 @@
     }
     .tab.active {
       display: block;
-    }
-    .card {
+    }.card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -310,8 +309,7 @@
   <div class="nav">
     <button type="button" id="navSwap" class="nav-btn active" onclick="switchTab('swap', this)">🚀 Обмін</button>
     <button type="button" id="navRev" class="nav-btn" onclick="switchTab('rev', this)">⭐️ Відгуки</button>
-  </div>
-  <script>
+  </div><script>
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
       tg.ready();
