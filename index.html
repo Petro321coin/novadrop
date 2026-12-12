@@ -342,6 +342,46 @@
       margin-top: 8px;
     }
 
+    .processing-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--accent);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .proc-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .proc-row:last-child {
+      border-bottom: none;
+    }
+
     .channel-link {
       display: inline-block;
       margin-top: 8px;
@@ -474,7 +514,7 @@
           </div>
           <input class="hidden" id="proofFileInput" type="file" accept="image/*" onchange="onProofSelected(event)" />
           <div class="hint-text" id="proofHint" style="margin-top: 2px;">
-            Оберіть скрін тут для відмітки в заявці та надішліть фото у чат із ботом після відправки.
+            Оберіть скрін тут для заявки та надішліть фото в чат із ботом після відправки.
           </div>
           <div class="proof-file-name hidden" id="proofFileName"></div>
         </div>
@@ -485,6 +525,41 @@
       </button>
       <button class="secondary-btn" id="backToFormBtn" type="button" onclick="backToExchange()">
         ← Змінити дані
+      </button>
+    </div>
+
+    <div id="processingView" class="hidden">
+      <div class="card">
+        <div class="processing-badge">
+          <span class="spinner"></span>
+          <span id="procBadgeText">Заявка обробляється</span>
+        </div>
+        <div style="font-size: 18px; font-weight: 800; margin-bottom: 6px;" id="procTitle">
+          Заявка надіслана в обробку
+        </div>
+        <div class="hint-text" id="procSub" style="margin-top: 0; margin-bottom: 12px;">
+          Адміністратор перевіряє оплату та готує видачу. Не забудьте надіслати скріншот оплати в чат із ботом.
+        </div>
+
+        <div class="proc-row">
+          <span style="color: var(--muted);" id="procItemLabel">Товар:</span>
+          <span style="font-weight: 700;" id="procItemVal">1 TON</span>
+        </div>
+        <div class="proc-row">
+          <span style="color: var(--muted);" id="procSumLabel">Сума:</span>
+          <span style="font-weight: 700; color: var(--accent);" id="procSumVal">40.00 грн</span>
+        </div>
+        <div class="proc-row">
+          <span style="color: var(--muted);" id="procTargetLabel">Отримувач:</span>
+          <span style="font-weight: 700;" id="procTargetVal">—</span>
+        </div>
+      </div>
+
+      <button class="submit-btn" id="goBotChatBtn" type="button" onclick="closeAppToBot()">
+        Перейти в чат із ботом (скріншот)
+      </button>
+      <button class="secondary-btn" id="newOrderBtn" type="button" onclick="startNewOrder()">
+        Оформити ще одну заявку
       </button>
     </div>
 
@@ -544,7 +619,8 @@
       stockStars: parseFloat(params.get("stock_stars")) || 100,
       card: (params.get("card") || "").trim(),
       channel: params.get("channel") || "@NovaDrop227_reviews",
-      proofName: ""
+      proofName: "",
+      lastOrder: null
     };
 
     const i18n = {
@@ -572,6 +648,14 @@
         proofHint: "Оберіть скрін тут для заявки та надішліть фото в чат із ботом після відправки.",
         confirmPay: "Я оплатив — надіслати заявку",
         backToForm: "← Змінити дані",
+        procBadge: "Заявка обробляється",
+        procTitle: "Заявка передана в обробку",
+        procSub: "Заявку надіслано. Очікуйте підтвердження та видачі, а скріншот оплати надішліть у чат із ботом.",
+        procItem: "Товар:",
+        procSum: "Сума:",
+        procTarget: "Отримувач:",
+        goBotChat: "Перейти в чат із ботом",
+        newOrder: "Оформити ще одну заявку",
         reviewsTitle: "Канал відгуків",
         reviewsSub: "Усі відгуки у нашому каналі:",
         noUsernameHint: "Юзернейм не знайдено в initData — підставлено ID/ім'я, за потреби вкажіть @username."
@@ -600,6 +684,14 @@
         proofHint: "Выберите скрин здесь для заявки и отправьте фото в чат с ботом после отправки.",
         confirmPay: "Я оплатил — отправить заявку",
         backToForm: "← Изменить данные",
+        procBadge: "Заявка обрабатывается",
+        procTitle: "Заявка передана в обработку",
+        procSub: "Заявка отправлена. Ожидайте проверки оплаты и выдачи, а скриншот отправьте в чат с ботом.",
+        procItem: "Товар:",
+        procSum: "Сумма:",
+        procTarget: "Получатель:",
+        goBotChat: "Перейти в чат с ботом",
+        newOrder: "Оформить ещё одну заявку",
         reviewsTitle: "Канал отзывов",
         reviewsSub: "Отзывы в нашем канале:",
         noUsernameHint: "Юзернейм не найден в initData — подставлен ID/имя, при необходимости укажите @username."
@@ -628,6 +720,14 @@
         proofHint: "Select screenshot here for the order and send the photo in bot chat after submitting.",
         confirmPay: "I paid — send order",
         backToForm: "← Edit details",
+        procBadge: "Order is processing",
+        procTitle: "Order sent for processing",
+        procSub: "Your order is being processed. Wait for verification and delivery, and send the payment screenshot in bot chat.",
+        procItem: "Item:",
+        procSum: "Amount:",
+        procTarget: "Recipient:",
+        goBotChat: "Go to bot chat",
+        newOrder: "Place another order",
         reviewsTitle: "Reviews channel",
         reviewsSub: "Reviews in our channel:",
         noUsernameHint: "Username not found in initData — ID/name filled, enter @username if needed."
@@ -681,6 +781,19 @@
     function backToExchange() {
       state.tab = "exchange";
       renderUI();
+    }
+
+    function startNewOrder() {
+      state.tab = "exchange";
+      state.proofName = "";
+      document.getElementById("payCommentInput").value = "";
+      renderUI();
+    }
+
+    function closeAppToBot() {
+      if (tg) {
+        tg.close();
+      }
     }
 
     function goBack() {
@@ -808,6 +921,21 @@
       document.getElementById("confirmPayBtn").textContent = t("confirmPay");
       document.getElementById("backToFormBtn").textContent = t("backToForm");
 
+      document.getElementById("procBadgeText").textContent = t("procBadge");
+      document.getElementById("procTitle").textContent = t("procTitle");
+      document.getElementById("procSub").textContent = t("procSub");
+      document.getElementById("procItemLabel").textContent = t("procItem");
+      document.getElementById("procSumLabel").textContent = t("procSum");
+      document.getElementById("procTargetLabel").textContent = t("procTarget");
+      document.getElementById("goBotChatBtn").textContent = t("goBotChat");
+      document.getElementById("newOrderBtn").textContent = t("newOrder");
+
+      if (state.lastOrder) {
+        document.getElementById("procItemVal").textContent = state.lastOrder.item;
+        document.getElementById("procSumVal").textContent = state.lastOrder.sum;
+        document.getElementById("procTargetVal").textContent = state.lastOrder.target || "—";
+      }
+
       const nameEl = document.getElementById("proofFileName");
       if (state.proofName) {
         nameEl.textContent = `${t("proofSelected")}${state.proofName}`;
@@ -857,6 +985,7 @@
 
       document.getElementById("exchangeView").classList.toggle("hidden", state.tab !== "exchange");
       document.getElementById("paymentView").classList.toggle("hidden", state.tab !== "payment");
+      document.getElementById("processingView").classList.toggle("hidden", state.tab !== "processing");
       document.getElementById("reviewsView").classList.toggle("hidden", state.tab !== "reviews");
 
       document.getElementById("navTon").classList.toggle("active", state.tab !== "reviews" && state.mode === "ton");
@@ -890,12 +1019,21 @@
         details: detailsParts.join(" | ")
       };
 
+      state.lastOrder = {
+        item: itemLabel,
+        sum: price,
+        target: target || "—"
+      };
+
       if (tg) {
-        tg.sendData(JSON.stringify(payload));
-        tg.close();
-      } else {
-        alert(JSON.stringify(payload, null, 2));
+        try {
+          tg.sendData(JSON.stringify(payload));
+        } catch (e) {}
       }
+
+      state.history.push({ tab: "payment", mode: state.mode });
+      state.tab = "processing";
+      renderUI();
     }
 
     renderUI();
