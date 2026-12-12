@@ -14,7 +14,7 @@
       --text: #f3f6fc;
       --muted: #8e9bb0;
 
-      /* Акцент по умолчанию — TON (синий) */
+      /* TON — синий акцент */
       --accent: #3b82f6;
       --accent-soft: rgba(59, 130, 246, 0.16);
       --accent-glow: rgba(59, 130, 246, 0.28);
@@ -22,6 +22,7 @@
     }
 
     body.mode-stars {
+      /* Stars — жёлтый акцент */
       --accent: #f59e0b;
       --accent-soft: rgba(245, 158, 11, 0.17);
       --accent-glow: rgba(245, 158, 11, 0.28);
@@ -171,12 +172,34 @@
       margin-bottom: 14px;
     }
 
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
     .field-label {
       display: block;
       font-size: 12px;
       color: var(--muted);
-      margin-bottom: 6px;
       font-weight: 600;
+    }
+
+    .self-btn {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .self-btn:active {
+      transform: scale(0.97);
     }
 
     .input {
@@ -234,50 +257,74 @@
       color: var(--accent);
     }
 
-    .submit-btn {
+    .submit-btn, .secondary-btn {
       width: 100%;
       border: none;
       border-radius: 15px;
       padding: 14px;
       font-size: 15px;
       font-weight: 700;
-      color: #0b0e14;
-      background: var(--accent);
-      box-shadow: 0 8px 24px var(--accent-glow);
       cursor: pointer;
     }
 
-    .submit-btn:active {
+    .submit-btn {
+      color: #0b0e14;
+      background: var(--accent);
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+
+    .secondary-btn {
+      margin-top: 10px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .submit-btn:active, .secondary-btn:active {
       transform: scale(0.99);
     }
 
-    .review-item {
+    .pay-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
-    .review-author {
+    .pay-card-num {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      word-break: break-all;
+      margin: 6px 0 10px;
+    }
+
+    .copy-btn {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 7px 12px;
       font-size: 13px;
       font-weight: 700;
-      margin-bottom: 4px;
+      cursor: pointer;
     }
 
-    .review-text {
-      font-size: 14px;
-      color: var(--text);
-      line-height: 1.4;
+    .hint-text {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-top: 8px;
     }
 
     .channel-link {
       display: inline-block;
-      margin-top: 6px;
+      margin-top: 8px;
       color: var(--accent);
       font-weight: 700;
       text-decoration: none;
-      font-size: 14px;
+      font-size: 15px;
     }
 
     .bottom-nav {
@@ -353,15 +400,18 @@
       </div>
 
       <div class="card">
-        <label class="field-label" for="amountInput" id="amountLabel">Кількість</label>
+        <div class="label-row">
+          <label class="field-label" for="amountInput" id="amountLabel">Кількість</label>
+        </div>
         <input class="input" id="amountInput" type="number" step="any" min="0" value="1" oninput="updateCalc()" />
 
         <div class="presets" id="presetsBox"></div>
 
-        <label class="field-label" for="targetInput" id="targetLabel" style="margin-top: 12px;">
-          TON-адреса або @username
-        </label>
-        <input class="input" id="targetInput" type="text" placeholder="UQ... або @username" />
+        <div class="label-row" style="margin-top: 12px;">
+          <label class="field-label" for="targetInput" id="targetLabel">Ваша TON-адреса</label>
+          <button class="self-btn hidden" id="selfBtn" type="button" onclick="fillSelfUsername()">Себе</button>
+        </div>
+        <input class="input" id="targetInput" type="text" placeholder="UQ... / EQ..." />
 
         <div class="summary-box">
           <span id="totalLabel" style="color: var(--muted);">До сплати:</span>
@@ -369,29 +419,50 @@
         </div>
       </div>
 
-      <button class="submit-btn" id="submitBtn" type="button" onclick="submitOrder()">
-        Оформити замовлення
+      <button class="submit-btn" id="toPayBtn" type="button" onclick="openPaymentStep()">
+        Перейти до оплати
+      </button>
+    </div>
+
+    <div id="paymentView" class="hidden">
+      <div class="card">
+        <div style="font-size: 17px; font-weight: 700; margin-bottom: 10px;" id="payTitle">Оплата замовлення</div>
+        <div class="summary-box" style="margin-top: 0; padding-top: 0; border-top: none; margin-bottom: 12px;">
+          <span id="payOrderSummary" style="font-weight: 600;">1 TON</span>
+          <span class="summary-total" id="payOrderTotal">40.00 грн</span>
+        </div>
+
+        <div class="pay-box">
+          <div class="field-label" id="payCardLabel">Картка для оплати</div>
+          <div class="pay-card-num" id="payCardValue">Не вказана</div>
+          <button class="copy-btn" id="copyCardBtn" type="button" onclick="copyCard()">Скопіювати карту</button>
+        </div>
+
+        <label class="field-label" for="payCommentInput" id="payCommentLabel">Коментар / деталі оплати (необов'язково)</label>
+        <input class="input" id="payCommentInput" type="text" placeholder="Наприклад: оплатив з Моно" />
+
+        <div class="hint-text" id="payHint">
+          Після натискання кнопки нижче заявку буде надіслано в чат із ботом — прикріпіть туди скріншот оплати.
+        </div>
+      </div>
+
+      <button class="submit-btn" id="confirmPayBtn" type="button" onclick="submitOrder()">
+        Я оплатив — надіслати заявку
+      </button>
+      <button class="secondary-btn" id="backToFormBtn" type="button" onclick="backToExchange()">
+        ← Змінити дані
       </button>
     </div>
 
     <div id="reviewsView" class="hidden">
       <div class="card">
-        <div style="font-size: 17px; font-weight: 700; margin-bottom: 6px;" id="reviewsTitle">Відгуки покупців</div>
-        <div style="font-size: 13px; color: var(--muted);" id="reviewsSub">
-          Усі реальні відгуки публікуються у нашому каналі:
+        <div style="font-size: 17px; font-weight: 700; margin-bottom: 6px;" id="reviewsTitle">Канал відгуків</div>
+        <div style="font-size: 14px; color: var(--muted);" id="reviewsSub">
+          Перейти на канал з відгуками:
         </div>
         <a class="channel-link" id="reviewsChannelLink" href="https://t.me/NovaDrop227_reviews" target="_blank">
           @NovaDrop227_reviews →
         </a>
-      </div>
-
-      <div class="review-item">
-        <div class="review-author">@customer_one</div>
-        <div class="review-text" id="revSample1">Отримав TON за пару хвилин, усе чітко.</div>
-      </div>
-      <div class="review-item">
-        <div class="review-author">@stars_buyer</div>
-        <div class="review-text" id="revSample2">Зірки прийшли швидко, рекомендую сервіс.</div>
       </div>
     </div>
   </div>
@@ -422,6 +493,7 @@
       starRate: parseFloat(params.get("star_rate")) || 0.70,
       stockTon: parseFloat(params.get("stock_ton")) || 10.0,
       stockStars: parseFloat(params.get("stock_stars")) || 100,
+      card: (params.get("card") || "").trim(),
       channel: params.get("channel") || "@NovaDrop227_reviews"
     };
 
@@ -434,12 +506,22 @@
         amount: "Кількість",
         targetTon: "Ваша TON-адреса",
         targetStars: "Ваш @username отримувача",
+        selfBtn: "Себе",
         total: "До сплати:",
-        submit: "Оформити замовлення",
-        reviewsTitle: "Відгуки",
-        reviewsSub: "Усі відгуки публікуються у каналі:",
-        rev1: "Швидка видача, усе пройшло без затримок.",
-        rev2: "Зручний обмін, звертатимусь ще."
+        toPay: "Перейти до оплати",
+        payTitle: "Оплата замовлення",
+        payCardLabel: "Картка для оплати",
+        copyCard: "Скопіювати карту",
+        copied: "Скопійовано ✅",
+        noCard: "Реквізити уточнюйте у бота після заявки",
+        payCommentLabel: "Коментар до оплати (необов'язково)",
+        payCommentPh: "Наприклад: оплатив переказом",
+        payHint: "Натисніть кнопку нижче — заявка з'явиться в чаті з ботом, і ви зможете одразу надіслати скріншот оплати.",
+        confirmPay: "Я оплатив — надіслати заявку",
+        backToForm: "← Змінити дані",
+        reviewsTitle: "Канал відгуків",
+        reviewsSub: "Усі відгуки у нашому каналі:",
+        noUsernameAlert: "У вашому акаунті Telegram не вказано @username — введіть його вручну."
       },
       ru: {
         back: "Назад",
@@ -449,12 +531,22 @@
         amount: "Количество",
         targetTon: "Ваш TON-адрес",
         targetStars: "Ваш @username получателя",
+        selfBtn: "Себе",
         total: "К оплате:",
-        submit: "Оформить заказ",
-        reviewsTitle: "Отзывы",
-        reviewsSub: "Все отзывы публикуются в канале:",
-        rev1: "Быстрая выдача, всё прошло отлично.",
-        rev2: "Удобный обмен, обращусь ещё."
+        toPay: "Перейти к оплате",
+        payTitle: "Оплата заказа",
+        payCardLabel: "Карта для оплаты",
+        copyCard: "Скопировать карту",
+        copied: "Скопировано ✅",
+        noCard: "Реквизиты уточняйте у бота после заявки",
+        payCommentLabel: "Комментарий к оплате (необязательно)",
+        payCommentPh: "Например: оплатил переводом",
+        payHint: "Нажмите кнопку ниже — заявка придёт в чат с ботом, и вы сможете сразу отправить скриншот оплаты.",
+        confirmPay: "Я оплатил — отправить заявку",
+        backToForm: "← Изменить данные",
+        reviewsTitle: "Канал отзывов",
+        reviewsSub: "Отзывы в нашем канале:",
+        noUsernameAlert: "В вашем аккаунте Telegram не задан @username — введите его вручную."
       },
       en: {
         back: "Back",
@@ -464,12 +556,22 @@
         amount: "Amount",
         targetTon: "Your TON address",
         targetStars: "Recipient @username",
+        selfBtn: "Myself",
         total: "Total:",
-        submit: "Place order",
-        reviewsTitle: "Reviews",
-        reviewsSub: "All reviews are posted in the channel:",
-        rev1: "Fast delivery, everything went smoothly.",
-        rev2: "Easy exchange, will use again."
+        toPay: "Proceed to payment",
+        payTitle: "Order payment",
+        payCardLabel: "Payment card",
+        copyCard: "Copy card",
+        copied: "Copied ✅",
+        noCard: "Check payment details in bot after submitting",
+        payCommentLabel: "Payment note (optional)",
+        payCommentPh: "E.g. paid by card transfer",
+        payHint: "Tap below — your order will be sent to the bot chat where you can attach your payment screenshot.",
+        confirmPay: "I paid — send order",
+        backToForm: "← Edit details",
+        reviewsTitle: "Reviews channel",
+        reviewsSub: "Reviews in our channel:",
+        noUsernameAlert: "Your Telegram account has no @username set — please type it manually."
       }
     };
 
@@ -506,6 +608,22 @@
       renderUI();
     }
 
+    function openPaymentStep() {
+      const amount = parseFloat(document.getElementById("amountInput").value) || 0;
+      if (amount <= 0) return;
+
+      if (state.tab !== "payment") {
+        state.history.push({ tab: state.tab, mode: state.mode });
+      }
+      state.tab = "payment";
+      renderUI();
+    }
+
+    function backToExchange() {
+      state.tab = "exchange";
+      renderUI();
+    }
+
     function goBack() {
       if (state.history.length > 0) {
         const prev = state.history.pop();
@@ -516,6 +634,48 @@
       } else if (tg) {
         tg.close();
       }
+    }
+
+    function fillSelfUsername() {
+      const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (u && u.username) {
+        document.getElementById("targetInput").value = `@${u.username}`;
+      } else {
+        const msg = t("noUsernameAlert");
+        if (tg && tg.showAlert) tg.showAlert(msg);
+        else alert(msg);
+      }
+    }
+
+    function copyCard() {
+      if (!state.card) return;
+      const btn = document.getElementById("copyCardBtn");
+      const markCopied = () => {
+        const prevText = btn.textContent;
+        btn.textContent = t("copied");
+        setTimeout(() => {
+          btn.textContent = prevText;
+        }, 1500);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(state.card).then(markCopied).catch(() => {
+          fallbackCopy(state.card);
+          markCopied();
+        });
+      } else {
+        fallbackCopy(state.card);
+        markCopied();
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
     }
 
     function renderPresets() {
@@ -552,12 +712,20 @@
       document.getElementById("deliveryVal").textContent = t("eta");
       document.getElementById("amountLabel").textContent = t("amount");
       document.getElementById("totalLabel").textContent = t("total");
-      document.getElementById("submitBtn").textContent = t("submit");
+      document.getElementById("toPayBtn").textContent = t("toPay");
+
+      document.getElementById("selfBtn").textContent = t("selfBtn");
+      document.getElementById("payTitle").textContent = t("payTitle");
+      document.getElementById("payCardLabel").textContent = t("payCardLabel");
+      document.getElementById("copyCardBtn").textContent = t("copyCard");
+      document.getElementById("payCommentLabel").textContent = t("payCommentLabel");
+      document.getElementById("payCommentInput").placeholder = t("payCommentPh");
+      document.getElementById("payHint").textContent = t("payHint");
+      document.getElementById("confirmPayBtn").textContent = t("confirmPay");
+      document.getElementById("backToFormBtn").textContent = t("backToForm");
 
       document.getElementById("reviewsTitle").textContent = t("reviewsTitle");
       document.getElementById("reviewsSub").textContent = t("reviewsSub");
-      document.getElementById("revSample1").textContent = t("rev1");
-      document.getElementById("revSample2").textContent = t("rev2");
 
       const cleanCh = state.channel.startsWith("@") ? state.channel.slice(1) : state.channel;
       const link = document.getElementById("reviewsChannelLink");
@@ -565,6 +733,7 @@
       link.href = `https://t.me/${cleanCh}`;
 
       const isStars = state.mode === "stars";
+      document.getElementById("selfBtn").classList.toggle("hidden", !isStars);
       document.getElementById("modeBadge").textContent = isStars ? "⭐ Stars" : "💎 TON";
       document.getElementById("rateText").textContent = isStars
         ? `${state.starRate.toFixed(2)} грн / 1 ★`
@@ -577,11 +746,29 @@
       document.getElementById("targetLabel").textContent = isStars ? t("targetStars") : t("targetTon");
       targetInput.placeholder = isStars ? "@username" : "UQ... / EQ...";
 
+      const amount = Math.max(0, parseFloat(document.getElementById("amountInput").value) || 0);
+      const rate = isStars ? state.starRate : state.tonRate;
+      const totalStr = `${(amount * rate).toFixed(2)} грн`;
+      const itemLabel = isStars ? `${amount} Telegram Stars` : `${amount} TON`;
+      document.getElementById("payOrderSummary").textContent = itemLabel;
+      document.getElementById("payOrderTotal").textContent = totalStr;
+
+      const cardEl = document.getElementById("payCardValue");
+      const copyBtn = document.getElementById("copyCardBtn");
+      if (state.card) {
+        cardEl.textContent = state.card;
+        copyBtn.classList.remove("hidden");
+      } else {
+        cardEl.textContent = t("noCard");
+        copyBtn.classList.add("hidden");
+      }
+
       document.getElementById("exchangeView").classList.toggle("hidden", state.tab !== "exchange");
+      document.getElementById("paymentView").classList.toggle("hidden", state.tab !== "payment");
       document.getElementById("reviewsView").classList.toggle("hidden", state.tab !== "reviews");
 
-      document.getElementById("navTon").classList.toggle("active", state.tab === "exchange" && state.mode === "ton");
-      document.getElementById("navStars").classList.toggle("active", state.tab === "exchange" && state.mode === "stars");
+      document.getElementById("navTon").classList.toggle("active", state.tab !== "reviews" && state.mode === "ton");
+      document.getElementById("navStars").classList.toggle("active", state.tab !== "reviews" && state.mode === "stars");
       document.getElementById("navReviews").classList.toggle("active", state.tab === "reviews");
 
       renderPresets();
@@ -591,17 +778,23 @@
     function submitOrder() {
       const amount = parseFloat(document.getElementById("amountInput").value) || 0;
       const target = document.getElementById("targetInput").value.trim();
+      const comment = document.getElementById("payCommentInput").value.trim();
       if (amount <= 0) return;
 
       const rate = state.mode === "ton" ? state.tonRate : state.starRate;
-      const price = (amount * rate).toFixed(2);
+      const price = `${(amount * rate).toFixed(2)} грн`;
       const itemLabel = state.mode === "ton" ? `${amount} TON` : `${amount} Telegram Stars`;
+
+      const detailsParts = [];
+      if (target) detailsParts.push(target);
+      if (comment) detailsParts.push(`Коментар: ${comment}`);
 
       const payload = {
         item_label: itemLabel,
         amount: amount,
-        price: `${price} грн`,
-        details: target
+        price: price,
+        payment: "Картка",
+        details: detailsParts.join(" | ")
       };
 
       if (tg) {
