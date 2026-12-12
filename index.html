@@ -292,12 +292,20 @@
       margin-bottom: 12px;
     }
 
+    .pay-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
     .pay-card-num {
       font-size: 16px;
       font-weight: 800;
       letter-spacing: 0.4px;
       word-break: break-all;
-      margin: 6px 0 10px;
+      margin: 4px 0 8px;
     }
 
     .copy-btn {
@@ -305,10 +313,26 @@
       color: var(--accent);
       border: 1px solid var(--accent);
       border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 13px;
+      padding: 6px 11px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .proof-box {
+      margin-top: 12px;
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .proof-file-name {
+      font-size: 12px;
+      color: var(--accent);
+      margin-top: 6px;
+      word-break: break-all;
     }
 
     .hint-text {
@@ -409,7 +433,7 @@
 
         <div class="label-row" style="margin-top: 12px;">
           <label class="field-label" for="targetInput" id="targetLabel">Ваша TON-адреса</label>
-          <button class="self-btn hidden" id="selfBtn" type="button" onclick="fillSelfUsername()">Себе</button>
+          <button class="self-btn hidden" id="selfBtn" type="button" onclick="fillSelfUsername()">Собі</button>
         </div>
         <input class="input" id="targetInput" type="text" placeholder="UQ... / EQ..." />
 
@@ -433,16 +457,26 @@
         </div>
 
         <div class="pay-box">
-          <div class="field-label" id="payCardLabel">Картка для оплати</div>
+          <div class="pay-card-header">
+            <span class="field-label" id="payCardLabel">Картка для оплати</span>
+            <button class="copy-btn" id="copyCardBtn" type="button" onclick="copyCard()">Скопіювати</button>
+          </div>
           <div class="pay-card-num" id="payCardValue">Не вказана</div>
-          <button class="copy-btn" id="copyCardBtn" type="button" onclick="copyCard()">Скопіювати карту</button>
         </div>
 
-        <label class="field-label" for="payCommentInput" id="payCommentLabel">Коментар / деталі оплати (необов'язково)</label>
-        <input class="input" id="payCommentInput" type="text" placeholder="Наприклад: оплатив з Моно" />
+        <label class="field-label" for="payCommentInput" id="payCommentLabel">Коментар до оплати (необов'язково)</label>
+        <input class="input" id="payCommentInput" type="text" placeholder="Наприклад: оплатив переказом" />
 
-        <div class="hint-text" id="payHint">
-          Після натискання кнопки нижче заявку буде надіслано в чат із ботом — прикріпіть туди скріншот оплати.
+        <div class="proof-box">
+          <div class="label-row" style="margin-bottom: 4px;">
+            <span class="field-label" id="proofLabel">Скріншот оплати</span>
+            <button class="copy-btn" id="pickProofBtn" type="button" onclick="triggerProofPick()">Прикріпити скрін</button>
+          </div>
+          <input class="hidden" id="proofFileInput" type="file" accept="image/*" onchange="onProofSelected(event)" />
+          <div class="hint-text" id="proofHint" style="margin-top: 2px;">
+            Оберіть скрін тут для відмітки в заявці та надішліть фото у чат із ботом після відправки.
+          </div>
+          <div class="proof-file-name hidden" id="proofFileName"></div>
         </div>
       </div>
 
@@ -484,6 +518,21 @@
 
     const params = new URLSearchParams(window.location.search);
 
+    function getTgUser() {
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && (tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.id)) {
+        return tg.initDataUnsafe.user;
+      }
+      if (tg && tg.initData) {
+        try {
+          const rawUser = new URLSearchParams(tg.initData).get("user");
+          if (rawUser) {
+            return JSON.parse(rawUser);
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
     const state = {
       lang: params.get("lang") || "uk",
       mode: "ton",
@@ -494,7 +543,8 @@
       stockTon: parseFloat(params.get("stock_ton")) || 10.0,
       stockStars: parseFloat(params.get("stock_stars")) || 100,
       card: (params.get("card") || "").trim(),
-      channel: params.get("channel") || "@NovaDrop227_reviews"
+      channel: params.get("channel") || "@NovaDrop227_reviews",
+      proofName: ""
     };
 
     const i18n = {
@@ -506,22 +556,25 @@
         amount: "Кількість",
         targetTon: "Ваша TON-адреса",
         targetStars: "Ваш @username отримувача",
-        selfBtn: "Себе",
+        selfBtn: "Собі",
         total: "До сплати:",
         toPay: "Перейти до оплати",
         payTitle: "Оплата замовлення",
         payCardLabel: "Картка для оплати",
-        copyCard: "Скопіювати карту",
+        copyCard: "Скопіювати",
         copied: "Скопійовано ✅",
         noCard: "Реквізити уточнюйте у бота після заявки",
         payCommentLabel: "Коментар до оплати (необов'язково)",
         payCommentPh: "Наприклад: оплатив переказом",
-        payHint: "Натисніть кнопку нижче — заявка з'явиться в чаті з ботом, і ви зможете одразу надіслати скріншот оплати.",
+        proofLabel: "Скріншот оплати",
+        pickProof: "Прикріпити скрін",
+        proofSelected: "Обрано файл: ",
+        proofHint: "Оберіть скрін тут для заявки та надішліть фото в чат із ботом після відправки.",
         confirmPay: "Я оплатив — надіслати заявку",
         backToForm: "← Змінити дані",
         reviewsTitle: "Канал відгуків",
         reviewsSub: "Усі відгуки у нашому каналі:",
-        noUsernameAlert: "У вашому акаунті Telegram не вказано @username — введіть його вручну."
+        noUsernameHint: "Юзернейм не знайдено в initData — підставлено ID/ім'я, за потреби вкажіть @username."
       },
       ru: {
         back: "Назад",
@@ -536,17 +589,20 @@
         toPay: "Перейти к оплате",
         payTitle: "Оплата заказа",
         payCardLabel: "Карта для оплаты",
-        copyCard: "Скопировать карту",
+        copyCard: "Скопировать",
         copied: "Скопировано ✅",
         noCard: "Реквизиты уточняйте у бота после заявки",
         payCommentLabel: "Комментарий к оплате (необязательно)",
         payCommentPh: "Например: оплатил переводом",
-        payHint: "Нажмите кнопку ниже — заявка придёт в чат с ботом, и вы сможете сразу отправить скриншот оплаты.",
+        proofLabel: "Скриншот оплаты",
+        pickProof: "Прикрепить скрин",
+        proofSelected: "Выбран файл: ",
+        proofHint: "Выберите скрин здесь для заявки и отправьте фото в чат с ботом после отправки.",
         confirmPay: "Я оплатил — отправить заявку",
         backToForm: "← Изменить данные",
         reviewsTitle: "Канал отзывов",
         reviewsSub: "Отзывы в нашем канале:",
-        noUsernameAlert: "В вашем аккаунте Telegram не задан @username — введите его вручную."
+        noUsernameHint: "Юзернейм не найден в initData — подставлен ID/имя, при необходимости укажите @username."
       },
       en: {
         back: "Back",
@@ -561,17 +617,20 @@
         toPay: "Proceed to payment",
         payTitle: "Order payment",
         payCardLabel: "Payment card",
-        copyCard: "Copy card",
+        copyCard: "Copy",
         copied: "Copied ✅",
         noCard: "Check payment details in bot after submitting",
         payCommentLabel: "Payment note (optional)",
         payCommentPh: "E.g. paid by card transfer",
-        payHint: "Tap below — your order will be sent to the bot chat where you can attach your payment screenshot.",
+        proofLabel: "Payment screenshot",
+        pickProof: "Attach screen",
+        proofSelected: "Selected file: ",
+        proofHint: "Select screenshot here for the order and send the photo in bot chat after submitting.",
         confirmPay: "I paid — send order",
         backToForm: "← Edit details",
         reviewsTitle: "Reviews channel",
         reviewsSub: "Reviews in our channel:",
-        noUsernameAlert: "Your Telegram account has no @username set — please type it manually."
+        noUsernameHint: "Username not found in initData — ID/name filled, enter @username if needed."
       }
     };
 
@@ -637,21 +696,26 @@
     }
 
     function fillSelfUsername() {
-      const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      const u = getTgUser();
+      const targetEl = document.getElementById("targetInput");
       if (u && u.username) {
-        document.getElementById("targetInput").value = `@${u.username}`;
-      } else {
-        const msg = t("noUsernameAlert");
-        if (tg && tg.showAlert) tg.showAlert(msg);
-        else alert(msg);
+        targetEl.value = u.username.startsWith("@") ? u.username : `@${u.username}`;
+        return;
       }
+      if (u && (u.first_name || u.id)) {
+        targetEl.value = u.first_name ? `${u.first_name} (ID ${u.id})` : `ID ${u.id}`;
+        return;
+      }
+      const msg = t("noUsernameHint");
+      if (tg && tg.showAlert) tg.showAlert(msg);
+      else alert(msg);
     }
 
     function copyCard() {
       if (!state.card) return;
       const btn = document.getElementById("copyCardBtn");
       const markCopied = () => {
-        const prevText = btn.textContent;
+        const prevText = t("copyCard");
         btn.textContent = t("copied");
         setTimeout(() => {
           btn.textContent = prevText;
@@ -676,6 +740,24 @@
       ta.select();
       try { document.execCommand("copy"); } catch (e) {}
       document.body.removeChild(ta);
+    }
+
+    function triggerProofPick() {
+      const fileInput = document.getElementById("proofFileInput");
+      if (fileInput) fileInput.click();
+    }
+
+    function onProofSelected(event) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      const nameEl = document.getElementById("proofFileName");
+      if (file) {
+        state.proofName = file.name;
+        nameEl.textContent = `${t("proofSelected")}${file.name}`;
+        nameEl.classList.remove("hidden");
+      } else {
+        state.proofName = "";
+        nameEl.classList.add("hidden");
+      }
     }
 
     function renderPresets() {
@@ -720,9 +802,19 @@
       document.getElementById("copyCardBtn").textContent = t("copyCard");
       document.getElementById("payCommentLabel").textContent = t("payCommentLabel");
       document.getElementById("payCommentInput").placeholder = t("payCommentPh");
-      document.getElementById("payHint").textContent = t("payHint");
+      document.getElementById("proofLabel").textContent = t("proofLabel");
+      document.getElementById("pickProofBtn").textContent = t("pickProof");
+      document.getElementById("proofHint").textContent = t("proofHint");
       document.getElementById("confirmPayBtn").textContent = t("confirmPay");
       document.getElementById("backToFormBtn").textContent = t("backToForm");
+
+      const nameEl = document.getElementById("proofFileName");
+      if (state.proofName) {
+        nameEl.textContent = `${t("proofSelected")}${state.proofName}`;
+        nameEl.classList.remove("hidden");
+      } else {
+        nameEl.classList.add("hidden");
+      }
 
       document.getElementById("reviewsTitle").textContent = t("reviewsTitle");
       document.getElementById("reviewsSub").textContent = t("reviewsSub");
@@ -788,6 +880,7 @@
       const detailsParts = [];
       if (target) detailsParts.push(target);
       if (comment) detailsParts.push(`Коментар: ${comment}`);
+      if (state.proofName) detailsParts.push(`Скрін: ${state.proofName}`);
 
       const payload = {
         item_label: itemLabel,
