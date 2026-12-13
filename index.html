@@ -7,193 +7,478 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0d1017;
-      --card: #161b26;
-      --card-2: #1d2433;
-      --border: #2a3347;
-      --text: #f3f6fc;
+      --bg: #0c0f16;
+      --surface: #151924;
+      --surface-2: #1c2231;
+      --border: #2a3246;
+      --text: #f5f7fb;
       --muted: #98a2b3;
-      --accent: #4f7cff;
-      --accent-2: #22c55e;
-      --danger: #ef4444;
+      --primary: #3b82f6;
+      --primary-2: #2563eb;
+      --hero-grad: linear-gradient(135deg, #4f46e5 0%, #3b82f6 55%, #6366f1 100%);
+      --badge-bg: rgba(15, 23, 42, 0.34);
+      --ok: #22c55e;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 84px; }
+
+    body.theme-stars {
+      --primary: #f59e0b;
+      --primary-2: #d97706;
+      --hero-grad: linear-gradient(135deg, #b45309 0%, #f59e0b 55%, #fbbf24 100%);
+      --badge-bg: rgba(69, 26, 3, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px 14px 86px;
+      transition: background 0.2s ease;
+    }
+
     .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       margin-bottom: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo {
-      width: 40px; height: 40px; border-radius: 12px;
-      background: linear-gradient(135deg, #4f7cff, #7c3aed);
-      display: flex; align-items: center; justify-content: center; font-weight: 800;
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
-    .brand-title { font-size: 16px; font-weight: 700; }
-    .brand-sub { font-size: 12px; color: var(--muted); }
-    .top-actions { display: flex; align-items: center; gap: 8px; }
-    .pill-btn {
-      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+
+    .back-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
     }
-    .pill-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 5px;
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lang-switch {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    body.theme-stars .lang-btn.active {
+      color: #111827;
+    }
+
+    .hero-card {
+      background: var(--hero-grad);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .hero-tag {
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--badge-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .hero-rate {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      margin: 4px 0 10px;
+    }
+
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hero-pill {
+      background: var(--badge-bg);
+      padding: 6px 11px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
       margin-bottom: 12px;
     }
-    .tab-btn {
-      background: transparent; color: var(--muted); border: none; border-radius: 10px;
-      padding: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+
+    .label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
-    .tab-btn.active { background: var(--card-2); color: var(--text); }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .asset-card {
-      background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
-      padding: 12px; cursor: pointer; text-align: left; color: var(--text);
-    }
-    .asset-card.active { border-color: var(--accent); background: var(--card-2); }
-    .asset-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
-    .asset-meta { font-size: 12px; color: var(--muted); line-height: 1.4; }
-    .box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 14px; margin-bottom: 12px;
-    }
-    .hero-row { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
-    .hero-img {
-      width: 78px; height: 78px; border-radius: 14px; object-fit: cover;
-      background: var(--card-2); border: 1px solid var(--border); flex-shrink: 0;
-    }
-    .label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+
     .input {
-      width: 100%; background: var(--card-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; font-size: 14px;
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--primary);
+    }
+
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .summary-box {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .summary-total {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    body.theme-stars .btn-primary {
+      color: #111827;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .pay-card-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
       margin-bottom: 10px;
     }
-    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .preset-btn {
-      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+
+    .pay-num {
+      font-size: 14px;
+      font-weight: 700;
+      word-break: break-all;
     }
-    .summary {
-      background: var(--card-2); border-radius: 12px; padding: 12px; margin-bottom: 12px;
-      font-size: 13px; line-height: 1.55;
+
+    .copy-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
     }
-    .submit-btn {
-      width: 100%; background: var(--accent); color: #fff; border: none;
-      border-radius: 14px; padding: 13px; font-size: 15px; font-weight: 700; cursor: pointer;
+
+    body.theme-stars .copy-btn {
+      color: #111827;
     }
-    .submit-btn.success { background: var(--accent-2); color: #08130b; }
-    .muted-note { color: var(--muted); font-size: 13px; line-height: 1.5; }
-    .status-banner {
-      font-size: 12px; color: var(--accent-2); margin-bottom: 10px; min-height: 16px;
+
+    .preview-img {
+      width: 100%;
+      max-height: 180px;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin-bottom: 10px;
     }
-    .hidden { display: none; }
+
+    .status-badge {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.16);
+      color: var(--ok);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 10px;
+      gap: 6px;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-btn.active.nav-ton {
+      background: rgba(59, 130, 246, 0.16);
+      color: #60a5fa;
+    }
+
+    .nav-btn.active.nav-stars {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+    }
+
+    .nav-btn.active.nav-reviews {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .hidden {
+      display: none !important;
+    }
   </style>
 </head>
-<body>
+<body class="theme-ton">
   <div class="topbar">
-    <div class="brand">
-      <div class="logo">ND</div>
-      <div>
+    <div class="brand-row">
+      <button class="back-btn" id="backBtn" type="button">← Назад</button>
+      <div style="min-width:0">
         <div class="brand-title">NovaDrop</div>
-        <div class="brand-sub" id="subtitleText">Швидкий обмін</div>
+        <div class="brand-sub" id="headerSub">1–5 мин • Автовыдача</div>
       </div>
     </div>
-    <div class="top-actions">
-      <button class="pill-btn" id="langBtn" type="button">UA</button>
-      <button class="pill-btn primary" id="topSupportBtn" type="button">Підтримка</button>
+    <div class="lang-switch">
+      <button class="lang-btn active" data-lang="uk" type="button">UA</button>
+      <button class="lang-btn" data-lang="ru" type="button">RU</button>
+      <button class="lang-btn" data-lang="en" type="button">EN</button>
     </div>
   </div>
 
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="exchange" id="tabExchangeBtn" type="button">Обмін</button>
-    <button class="tab-btn" data-tab="support" id="tabSupportBtn" type="button">Підтримка</button>
-    <button class="tab-btn" data-tab="admin" id="tabAdminBtn" type="button">Адмін</button>
-  </div>
-
-  <!-- Вкладка Обмін -->
-  <div id="tab-exchange">
-    <div class="grid-2">
-      <button class="asset-card active" id="cardTon" type="button">
-        <div class="asset-name">💎 TON</div>
-        <div class="asset-meta" id="tonCardMeta">Курс: 40.00 грн • Наявно: 10</div>
-      </button>
-      <button class="asset-card" id="cardStars" type="button">
-        <div class="asset-name">⭐ Stars</div>
-        <div class="asset-meta" id="starsCardMeta">Курс: 0.70 грн • Наявно: 100</div>
-      </button>
+  <!-- Экран 1: Обмен (TON / Stars) -->
+  <section id="screen-exchange">
+    <div class="hero-card">
+      <div class="hero-top">
+        <span class="hero-tag" id="heroTag">💎 TON</span>
+        <span class="hero-tag">⚡ 1–5 мин</span>
+      </div>
+      <div class="hero-rate" id="heroRate">40.00 грн / 1 TON</div>
+      <div class="hero-pills">
+        <span class="hero-pill" id="heroStock">📦 В наличии: 10 TON</span>
+        <span class="hero-pill">🕒 1–5 мин</span>
+      </div>
     </div>
 
-    <div class="box">
-      <div class="hero-row">
-        <img id="pepeImg" class="hero-img" src="./pepe-ton.jpg" alt="NovaDrop Plush Pepe" />
-        <div style="flex:1">
-          <label class="label" id="qtyLabel" for="qtyInput">Кількість TON</label>
-          <input class="input" id="qtyInput" type="number" step="any" min="0.1" value="1" />
-        </div>
-      </div>
+    <div class="card">
+      <label class="label" id="qtyLabel" for="qtyInput">Количество TON</label>
+      <input class="input" id="qtyInput" type="number" step="any" min="0.1" value="1" />
 
-      <div class="presets" id="presetsBox"></div>
+      <div class="presets" id="presetsRow"></div>
 
-      <label class="label" id="recipientLabel" for="recipientInput">Гаманець TON отримувача</label>
-      <input class="input" id="recipientInput" type="text" placeholder="UQ... або EQ..." />
+      <label class="label" id="recLabel" for="recInput">Кошелёк TON получателя</label>
+      <input class="input" id="recInput" type="text" placeholder="UQ... или EQ..." />
 
       <label class="label" id="promoLabel" for="promoInput">Промокод</label>
-      <input class="input" id="promoInput" type="text" placeholder="Введіть промокод" />
-      <div class="muted-note" id="promoHint" style="margin-bottom:10px;">Немає доступних промокодів</div>
+      <input class="input" id="promoInput" type="text" placeholder="Введите промокод" />
+      <div class="muted" id="promoNote" style="margin-bottom:10px;"></div>
 
-      <div class="summary" id="summaryBox"></div>
+      <div class="summary-box">
+        <div id="discountInfo" class="muted"></div>
+        <div class="summary-total" id="totalInfo">К оплате: 40.00 грн</div>
+      </div>
 
-      <button class="submit-btn" id="orderBtn" type="button">Оформити замовлення</button>
+      <button class="btn btn-primary" id="goPayBtn" type="button">Перейти к оплате</button>
     </div>
-  </div>
+  </section>
 
-  <!-- Вкладка Підтримка -->
-  <div id="tab-support" class="box hidden">
-    <div class="asset-name" style="margin-bottom:8px;" id="supportTitle">Підтримка NovaDrop</div>
-    <p class="muted-note" id="supportDesc" style="margin-bottom:12px;">
-      Якщо виникли питання щодо оплати, курсу або видачі — напишіть напряму в Telegram.
-    </p>
-    <div class="summary" id="supportContactBox">@chapik227zz</div>
-    <button class="submit-btn success" id="openSupportBtn" type="button">Написати в підтримку</button>
-  </div>
+  <!-- Экран 2: Оплата и прикрепление скрина -->
+  <section id="screen-payment" class="hidden">
+    <div class="card">
+      <div class="brand-title" id="payTitle" style="margin-bottom:10px;">Оплата заказа</div>
+      <div class="summary-box" id="payOrderSummary"></div>
 
-  <!-- Вкладка Адмін -->
-  <div id="tab-admin" class="box hidden">
-    <div class="asset-name" style="margin-bottom:6px;" id="adminTitle">Налаштування магазину</div>
-    <p class="muted-note" id="adminDesc" style="margin-bottom:10px;">
-      Зміни застосовуються в інтерфейсі одразу та відправляються в бота для збереження в конфіг.
-    </p>
-    <div class="status-banner" id="adminStatus"></div>
+      <label class="label" id="cardFieldLabel">Карта для оплаты</label>
+      <div class="pay-card-box">
+        <div class="pay-num" id="cardNumberText">Реквизиты уточняйте в боте</div>
+        <button class="copy-btn" id="copyCardBtn" type="button">Копировать</button>
+      </div>
 
-    <label class="label" for="admTonRate">Курс TON (грн)</label>
-    <input class="input" id="admTonRate" type="number" step="any" />
+      <label class="label" id="commentLabel" for="commentInput">Комментарий к оплате (необязательно)</label>
+      <input class="input" id="commentInput" type="text" placeholder="Например: оплатил переводом" />
 
-    <label class="label" for="admTonStock">Наявність TON</label>
-    <input class="input" id="admTonStock" type="number" step="any" />
+      <label class="label" id="proofLabel" for="proofInput">Скриншот оплаты</label>
+      <input class="input" id="proofInput" type="file" accept="image/*" />
+      <img id="proofPreview" class="preview-img hidden" alt="Screenshot preview" />
 
-    <label class="label" for="admStarsRate">Курс Stars (грн)</label>
-    <input class="input" id="admStarsRate" type="number" step="any" />
+      <p class="muted" id="proofHint" style="margin-bottom:12px;">
+        После отправки заявки в чат с ботом обязательно отправьте скриншот оплаты одним фото — после получения Stars/TON вы сможете оставить отзыв в канале.
+      </p>
 
-    <label class="label" for="admStarsStock">Наявність Stars</label>
-    <input class="input" id="admStarsStock" type="number" step="1" />
+      <button class="btn btn-primary" id="submitOrderBtn" type="button">Я оплатил — отправить заявку</button>
+      <button class="btn btn-secondary" id="editDataBtn" type="button">← Изменить данные</button>
+    </div>
+  </section>
 
-    <label class="label" for="admPromoCode">Промокод</label>
-    <input class="input" id="admPromoCode" type="text" placeholder="Наприклад: NOVA10" />
+  <!-- Экран 3: Заявка обрабатывается -->
+  <section id="screen-processing" class="hidden">
+    <div class="card">
+      <span class="status-badge" id="procBadge">⏳ В обработке</span>
+      <div class="brand-title" id="procTitle" style="margin-bottom:8px;">Ваша заявка обрабатывается</div>
+      <p class="muted" id="procDesc" style="margin-bottom:12px;">
+        Заявка передана в бот. Примерное время выдачи: 1–5 минут. Если вы ещё не отправили скриншот оплаты в чат с ботом — отправьте его фото там.
+      </p>
+      <div class="summary-box" id="procDetails"></div>
+      <p class="muted" id="procReviewNote" style="margin-bottom:12px;">
+        Когда вам придут Stars или TON, нажмите кнопку отзыва в боте — ваш отзыв автоматически опубликуется в канале отзывов.
+      </p>
+      <button class="btn btn-primary" id="newOrderBtn" type="button">Новый обмен</button>
+    </div>
+  </section>
 
-    <label class="label" for="admPromoDisc">Знижка (%)</label>
-    <input class="input" id="admPromoDisc" type="number" step="any" min="0" max="90" />
+  <!-- Экран 4: Отзывы -->
+  <section id="screen-reviews" class="hidden">
+    <div class="card">
+      <div class="brand-title" id="revTitle" style="margin-bottom:8px;">⭐ Отзывы клиентов</div>
+      <p class="muted" id="revDesc" style="margin-bottom:14px;">
+        Каждое выполненное заказное пополнение TON и Stars публикуется в нашем Telegram-канале с реальными отзывами покупателей.
+      </p>
+      <button class="btn btn-primary" id="openReviewsChannelBtn" type="button">Открыть канал отзывов ↗</button>
+    </div>
+  </section>
 
-    <label class="label" for="admSupport">Юзернейм підтримки (без @ або з @)</label>
-    <input class="input" id="admSupport" type="text" placeholder="chapik227zz" />
-
-    <label class="label" for="admWallet">Публічний TON-гаманець</label>
-    <input class="input" id="admWallet" type="text" placeholder="UQ..." />
-
-    <button class="submit-btn success" id="saveAdminBtn" type="button">Зберегти та синхронізувати з ботом</button>
-  </div>
+  <!-- Нижняя навигация: только TON, Stars, Отзывы -->
+  <nav class="bottom-nav">
+    <button class="nav-btn nav-ton active" id="navTon" type="button">
+      <span>💎</span>
+      <span id="navTonLabel">TON</span>
+    </button>
+    <button class="nav-btn nav-stars" id="navStars" type="button">
+      <span>⭐</span>
+      <span id="navStarsLabel">Stars</span>
+    </button>
+    <button class="nav-btn nav-reviews" id="navReviews" type="button">
+      <span>💬</span>
+      <span id="navReviewsLabel">Отзывы</span>
+    </button>
+  </nav>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -202,51 +487,53 @@
       tg.expand();
     }
 
-    const STORAGE_KEY = "novadrop_state_v1";
     const qs = new URLSearchParams(window.location.search);
 
-    function cleanUsername(val, fallback = "chapik227zz") {
-      const raw = String(val || "").trim().replace(/^@+/, "");
-      if (!raw || raw.toUpperCase() === "SUPPORT_USERNAME") return fallback;
-      return raw;
+    function cleanUsername(v, fallback = "chapik227zz") {
+      const s = String(v || "").trim().replace(/^@+/, "");
+      if (!s || s.toUpperCase() === "SUPPORT_USERNAME") return fallback;
+      return s;
     }
 
-    const initialState = {
-      lang: (qs.get("lang") || "uk").toLowerCase() === "ru" ? "ru" : "uk",
+    function cleanChannel(v, fallback = "NovaDrop227_reviews") {
+      const s = String(v || "").trim().replace(/^@+/, "").replace(/^https?:\/\/t\.me\//i, "").replace(/\/+$/, "");
+      return s || fallback;
+    }
+
+    const state = {
+      lang: ["uk", "ru", "en"].includes((qs.get("lang") || "").toLowerCase())
+        ? (qs.get("lang") || "uk").toLowerCase()
+        : "uk",
       asset: "ton",
-      ton_rate: parseFloat(qs.get("ton_rate") || "40") || 40,
-      ton_stock: parseFloat(qs.get("ton_stock") || qs.get("stock_ton") || "10") || 10,
-      stars_rate: parseFloat(qs.get("stars_rate") || qs.get("star_rate") || "0.7") || 0.7,
-      stars_stock: parseFloat(qs.get("stars_stock") || qs.get("stock_stars") || "100") || 100,
-      promo_code: String(qs.get("promo_code") || "").trim().toUpperCase(),
-      promo_discount: parseFloat(qs.get("promo_discount") || "0") || 0,
-      support_username: cleanUsername(qs.get("support"), "chapik227zz"),
-      ton_wallet: String(qs.get("ton_wallet") || "").trim(),
+      screen: "exchange",
+      tonRate: parseFloat(qs.get("ton_rate") || "40") || 40,
+      tonStock: parseFloat(qs.get("ton_stock") || qs.get("stock_ton") || "10") || 10,
+      starsRate: parseFloat(qs.get("stars_rate") || qs.get("star_rate") || "0.7") || 0.7,
+      starsStock: parseFloat(qs.get("stars_stock") || qs.get("stock_stars") || "100") || 100,
+      promoCode: String(qs.get("promo_code") || "").trim().toUpperCase(),
+      promoDiscount: parseFloat(qs.get("promo_discount") || "0") || 0,
+      supportUsername: cleanUsername(qs.get("support"), "chapik227zz"),
+      reviewsChannel: cleanChannel(qs.get("channel"), "NovaDrop227_reviews"),
+      card: String(qs.get("card") || "").trim(),
       qty: 1,
       recipient: "",
-      entered_promo: ""
+      enteredPromo: "",
+      comment: "",
+      proofFileName: "",
+      proofDataUrl: "",
+      lastOrder: null
     };
 
-    let state = { ...initialState };
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (saved && typeof saved === "object") {
-        state = {
-          ...state,
-          ...saved,
-          support_username: cleanUsername(saved.support_username || state.support_username, "chapik227zz")
-        };
-      }
-    } catch (_) {}
-
-    const I18N = {
+    const COPY = {
       uk: {
-        sub: "Швидкий обмін",
-        support: "Підтримка",
-        tabEx: "Обмін",
-        tabSup: "Підтримка",
-        tabAdm: "Адмін",
-        rateStock: (r, s) => `Курс: ${Number(r).toFixed(2)} грн • Наявно: ${s}`,
+        sub: "1–5 хв • Автовидача",
+        back: "← Назад",
+        heroTon: "💎 TON",
+        heroStars: "⭐ Stars",
+        rateTon: (r) => `${Number(r).toFixed(2)} грн / 1 TON`,
+        rateStars: (r) => `${Number(r).toFixed(2)} грн / 1 Star`,
+        stockTon: (s) => `📦 В наявності: ${s} TON`,
+        stockStars: (s) => `📦 В наявності: ${s} Stars`,
         qtyTon: "Кількість TON",
         qtyStars: "Кількість Stars",
         recTon: "Гаманець TON отримувача",
@@ -255,28 +542,45 @@
         recStarsPh: "@username",
         promoLbl: "Промокод",
         promoPh: "Введіть промокод",
-        noPromo: "Зараз немає доступних промокодів",
-        promoActive: (c, d) => `Активний промокод: ${c} (-${d}%)`,
-        total: "До сплати",
-        discountLine: (d, sum) => `Знижка ${d}%: -${sum.toFixed(2)} грн`,
-        orderBtn: "Оформити замовлення",
-        supTitle: "Підтримка NovaDrop",
-        supDesc: "Якщо виникли питання щодо оплати, курсу або видачі — напишіть напряму.",
-        supBtn: "Написати в підтримку",
-        admTitle: "Налаштування магазину",
-        admDesc: "Зміни одразу оновлюють екран і надсилаються в бота.",
-        admSave: "Зберегти та синхронізувати з ботом",
-        admSaved: "Збережено локально та відправлено в бота ✅",
-        needRecipient: "Вкажіть отримувача перед оформленням замовлення.",
-        needQty: "Вкажіть коректну кількість."
+        noPromo: "Активних промокодів зараз немає",
+        promoHint: (c, d) => `Промокод: ${c} (-${d}%)`,
+        discLine: (d, sum) => `Знижка ${d}%: -${sum.toFixed(2)} грн`,
+        totalLine: (sum) => `До сплати: ${sum.toFixed(2)} грн`,
+        goPay: "Перейти к оплате",
+        payTitle: "Оплата замовлення",
+        cardField: "Карта для оплати",
+        cardFallback: "Уточнюйте реквізити у бота після заявки",
+        copy: "Копіювати",
+        copied: "Скопійовано ✅",
+        commentLbl: "Коментар до оплати (необов'язково)",
+        commentPh: "Наприклад: оплатив переказом",
+        proofLbl: "Скріншот оплати",
+        proofHint: "Надішліть заявку — у чаті з ботом прикріпіть скриншот оплати. Після отримання Stars/TON ви зможете написати відгук, який автоматично з'явиться в каналі.",
+        submitOrder: "Я оплатив — надіслати заявку",
+        editData: "← Змінити дані",
+        procBadge: "⏳ Заявка обробляється",
+        procTitle: "Ваша заявка обробляється",
+        procDesc: "Заявку надіслано в бот. Середній час видачі: 1–5 хвилин. Не забудьте надіслати скриншот оплати в чат з ботом.",
+        procReviewNote: "Коли вам надійдуть Stars або TON, натисніть кнопку відгуку в боті — відгук автоматично опублікується в каналі.",
+        newOrder: "Новий обмін",
+        revTitle: "⭐ Відгуки клієнтів",
+        revDesc: "Кожне виконане замовлення публікується у нашому Telegram-каналі з реальними відгуками покупців.",
+        openRevBtn: "Відкрити канал відгуків ↗",
+        navTon: "TON",
+        navStars: "Stars",
+        navReviews: "Відгуки",
+        errQty: "Вкажіть коректну кількість.",
+        errRec: "Вкажіть отримувача."
       },
       ru: {
-        sub: "Быстрый обмен",
-        support: "Поддержка",
-        tabEx: "Обмен",
-        tabSup: "Поддержка",
-        tabAdm: "Админ",
-        rateStock: (r, s) => `Курс: ${Number(r).toFixed(2)} грн • В наличии: ${s}`,
+        sub: "1–5 мин • Автовыдача",
+        back: "← Назад",
+        heroTon: "💎 TON",
+        heroStars: "⭐ Stars",
+        rateTon: (r) => `${Number(r).toFixed(2)} грн / 1 TON`,
+        rateStars: (r) => `${Number(r).toFixed(2)} грн / 1 Star`,
+        stockTon: (s) => `📦 В наличии: ${s} TON`,
+        stockStars: (s) => `📦 В наличии: ${s} Stars`,
         qtyTon: "Количество TON",
         qtyStars: "Количество Stars",
         recTon: "Кошелёк TON получателя",
@@ -285,262 +589,346 @@
         recStarsPh: "@username",
         promoLbl: "Промокод",
         promoPh: "Введите промокод",
-        noPromo: "Сейчас нет доступных промокодов",
-        promoActive: (c, d) => `Активный промокод: ${c} (-${d}%)`,
-        total: "К оплате",
-        discountLine: (d, sum) => `Скидка ${d}%: -${sum.toFixed(2)} грн`,
-        orderBtn: "Оформить заказ",
-        supTitle: "Поддержка NovaDrop",
-        supDesc: "Если возникли вопросы по оплате, курсу или выдаче — напишите напрямую.",
-        supBtn: "Написать в поддержку",
-        admTitle: "Настройки магазина",
-        admDesc: "Изменения сразу обновляют экран и отправляются в бота.",
-        admSave: "Сохранить и синхронизировать с ботом",
-        admSaved: "Сохранено локально и отправлено в бота ✅",
-        needRecipient: "Укажите получателя перед оформлением заказа.",
-        needQty: "Укажите корректное количество."
+        noPromo: "Активных промокодов сейчас нет",
+        promoHint: (c, d) => `Промокод: ${c} (-${d}%)`,
+        discLine: (d, sum) => `Скидка ${d}%: -${sum.toFixed(2)} грн`,
+        totalLine: (sum) => `К оплате: ${sum.toFixed(2)} грн`,
+        goPay: "Перейти к оплате",
+        payTitle: "Оплата заказа",
+        cardField: "Карта для оплаты",
+        cardFallback: "Уточняйте реквизиты у бота после заявки",
+        copy: "Копировать",
+        copied: "Скопировано ✅",
+        commentLbl: "Комментарий к оплате (необязательно)",
+        commentPh: "Например: оплатил переводом",
+        proofLbl: "Скриншот оплаты",
+        proofHint: "Отправьте заявку — в чате с ботом прикрепите скриншот оплаты. После получения Stars/TON вы сможете написать отзыв, который автоматически появится в канале.",
+        submitOrder: "Я оплатил — отправить заявку",
+        editData: "← Изменить данные",
+        procBadge: "⏳ Заявка обрабатывается",
+        procTitle: "Ваша заявка обрабатывается",
+        procDesc: "Заявка передана в бот. Примерное время выдачи: 1–5 минут. Если ещё не отправили скриншот оплаты в чат с ботом — отправьте его фото там.",
+        procReviewNote: "Когда вам придут Stars или TON, нажмите кнопку отзыва в боте — отзыв автоматически опубликуется в канале.",
+        newOrder: "Новый обмен",
+        revTitle: "⭐ Отзывы клиентов",
+        revDesc: "Каждый выполненный заказ публикуется в нашем Telegram-канале с реальными отзывами покупателей.",
+        openRevBtn: "Открыть канал отзывов ↗",
+        navTon: "TON",
+        navStars: "Stars",
+        navReviews: "Отзывы",
+        errQty: "Укажите корректное количество.",
+        errRec: "Укажите получателя."
+      },
+      en: {
+        sub: "1–5 min • Auto delivery",
+        back: "← Back",
+        heroTon: "💎 TON",
+        heroStars: "⭐ Stars",
+        rateTon: (r) => `${Number(r).toFixed(2)} UAH / 1 TON`,
+        rateStars: (r) => `${Number(r).toFixed(2)} UAH / 1 Star`,
+        stockTon: (s) => `📦 In stock: ${s} TON`,
+        stockStars: (s) => `📦 In stock: ${s} Stars`,
+        qtyTon: "TON amount",
+        qtyStars: "Stars amount",
+        recTon: "Recipient TON wallet",
+        recStars: "Recipient @username",
+        recTonPh: "UQ... or EQ...",
+        recStarsPh: "@username",
+        promoLbl: "Promo code",
+        promoPh: "Enter promo code",
+        noPromo: "No active promo codes right now",
+        promoHint: (c, d) => `Promo: ${c} (-${d}%)`,
+        discLine: (d, sum) => `Discount ${d}%: -${sum.toFixed(2)} UAH`,
+        totalLine: (sum) => `Total: ${sum.toFixed(2)} UAH`,
+        goPay: "Proceed to payment",
+        payTitle: "Order payment",
+        cardField: "Payment card",
+        cardFallback: "Ask the bot for payment details after submitting",
+        copy: "Copy",
+        copied: "Copied ✅",
+        commentLbl: "Payment comment (optional)",
+        commentPh: "e.g. paid by transfer",
+        proofLbl: "Payment screenshot",
+        proofHint: "Submit the order and attach the payment screenshot in the bot chat. Once Stars/TON arrive, leave a review and it will be posted to the channel automatically.",
+        submitOrder: "I paid — submit order",
+        editData: "← Edit details",
+        procBadge: "⏳ Processing",
+        procTitle: "Your order is being processed",
+        procDesc: "Your order has been sent to the bot. Average delivery time: 1–5 minutes. Make sure to send your payment screenshot photo in the bot chat.",
+        procReviewNote: "Once your Stars or TON arrive, tap the review button in the bot — your review will be published to the channel automatically.",
+        newOrder: "New exchange",
+        revTitle: "⭐ Customer reviews",
+        revDesc: "Every completed order is published in our Telegram channel with real buyer reviews.",
+        openRevBtn: "Open reviews channel ↗",
+        navTon: "TON",
+        navStars: "Stars",
+        navReviews: "Reviews",
+        errQty: "Enter a valid amount.",
+        errRec: "Enter recipient details."
       }
     };
 
-    function persist() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    function calcOrder() {
+      const qty = Math.max(0, parseFloat(document.getElementById("qtyInput").value || "0") || 0);
+      const rate = state.asset === "ton" ? state.tonRate : state.starsRate;
+      const base = qty * rate;
+      const code = String(document.getElementById("promoInput").value || "").trim().toUpperCase();
+      const valid = Boolean(state.promoCode) && state.promoDiscount > 0 && code === state.promoCode;
+      const discPct = valid ? state.promoDiscount : 0;
+      const discAmount = base * (discPct / 100);
+      const total = Number(Math.max(0, base - discAmount).toFixed(2));
+      return { qty, rate, base, code, valid, discPct, discAmount, total };
     }
 
-    function openSupportChat() {
-      const uname = cleanUsername(state.support_username, "chapik227zz");
-      const url = `https://t.me/${uname}`;
+    function setScreen(name) {
+      state.screen = name;
+      document.getElementById("screen-exchange").classList.toggle("hidden", name !== "exchange");
+      document.getElementById("screen-payment").classList.toggle("hidden", name !== "payment");
+      document.getElementById("screen-processing").classList.toggle("hidden", name !== "processing");
+      document.getElementById("screen-reviews").classList.toggle("hidden", name !== "reviews");
+      renderNav();
+    }
+
+    function setAsset(asset) {
+      state.asset = asset;
+      document.body.classList.toggle("theme-stars", asset === "stars");
+      document.body.classList.toggle("theme-ton", asset === "ton");
+      state.qty = asset === "ton" ? 1 : 100;
+      document.getElementById("qtyInput").value = state.qty;
+      if (state.screen !== "processing") {
+        setScreen("exchange");
+      }
+      renderAll();
+    }
+
+    function renderNav() {
+      const navTon = document.getElementById("navTon");
+      const navStars = document.getElementById("navStars");
+      const navReviews = document.getElementById("navReviews");
+
+      navTon.classList.toggle("active", state.screen !== "reviews" && state.asset === "ton");
+      navStars.classList.toggle("active", state.screen !== "reviews" && state.asset === "stars");
+      navReviews.classList.toggle("active", state.screen === "reviews");
+    }
+
+    function renderPresets() {
+      const box = document.getElementById("presetsRow");
+      const vals = state.asset === "ton" ? [1, 3, 5, 10] : [50, 100, 250, 500];
+      box.innerHTML = "";
+      vals.forEach((v) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "preset-btn";
+        btn.textContent = state.asset === "ton" ? `${v} TON` : `${v} ⭐`;
+        btn.onclick = () => {
+          state.qty = v;
+          document.getElementById("qtyInput").value = v;
+          renderCalc();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderCalc() {
+      const t = COPY[state.lang];
+      const c = calcOrder();
+      const promoNote = document.getElementById("promoNote");
+      if (state.promoCode && state.promoDiscount > 0) {
+        promoNote.textContent = t.promoHint(state.promoCode, state.promoDiscount);
+      } else {
+        promoNote.textContent = t.noPromo;
+      }
+
+      document.getElementById("discountInfo").textContent = c.discPct > 0
+        ? t.discLine(c.discPct, c.discAmount)
+        : "";
+      document.getElementById("totalInfo").textContent = t.totalLine(c.total);
+    }
+
+    function renderAll() {
+      const t = COPY[state.lang];
+      const isTon = state.asset === "ton";
+
+      document.querySelectorAll(".lang-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.lang === state.lang);
+      });
+
+      document.getElementById("backBtn").textContent = t.back;
+      document.getElementById("headerSub").textContent = t.sub;
+
+      document.getElementById("heroTag").textContent = isTon ? t.heroTon : t.heroStars;
+      document.getElementById("heroRate").textContent = isTon ? t.rateTon(state.tonRate) : t.rateStars(state.starsRate);
+      document.getElementById("heroStock").textContent = isTon ? t.stockTon(state.tonStock) : t.stockStars(state.starsStock);
+
+      document.getElementById("qtyLabel").textContent = isTon ? t.qtyTon : t.qtyStars;
+      document.getElementById("recLabel").textContent = isTon ? t.recTon : t.recStars;
+      document.getElementById("recInput").placeholder = isTon ? t.recTonPh : t.recStarsPh;
+      document.getElementById("promoLabel").textContent = t.promoLbl;
+      document.getElementById("promoInput").placeholder = t.promoPh;
+      document.getElementById("goPayBtn").textContent = t.goPay;
+
+      document.getElementById("payTitle").textContent = t.payTitle;
+      document.getElementById("cardFieldLabel").textContent = t.cardField;
+      document.getElementById("cardNumberText").textContent = state.card || t.cardFallback;
+      document.getElementById("copyCardBtn").textContent = t.copy;
+      document.getElementById("commentLabel").textContent = t.commentLbl;
+      document.getElementById("commentInput").placeholder = t.commentPh;
+      document.getElementById("proofLabel").textContent = t.proofLbl;
+      document.getElementById("proofHint").textContent = t.proofHint;
+      document.getElementById("submitOrderBtn").textContent = t.submitOrder;
+      document.getElementById("editDataBtn").textContent = t.editData;
+
+      document.getElementById("procBadge").textContent = t.procBadge;
+      document.getElementById("procTitle").textContent = t.procTitle;
+      document.getElementById("procDesc").textContent = t.procDesc;
+      document.getElementById("procReviewNote").textContent = t.procReviewNote;
+      document.getElementById("newOrderBtn").textContent = t.newOrder;
+
+      document.getElementById("revTitle").textContent = t.revTitle;
+      document.getElementById("revDesc").textContent = t.revDesc;
+      document.getElementById("openReviewsChannelBtn").textContent = t.openRevBtn;
+
+      document.getElementById("navTonLabel").textContent = t.navTon;
+      document.getElementById("navStarsLabel").textContent = t.navStars;
+      document.getElementById("navReviewsLabel").textContent = t.navReviews;
+
+      renderPresets();
+      renderCalc();
+      renderNav();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.onclick = () => {
+        state.lang = btn.dataset.lang;
+        renderAll();
+      };
+    });
+
+    document.getElementById("backBtn").onclick = () => {
+      if (state.screen === "payment") {
+        setScreen("exchange");
+      } else if (state.screen === "processing") {
+        setScreen("exchange");
+      } else if (state.screen === "reviews") {
+        setScreen("exchange");
+      } else if (tg && typeof tg.close === "function") {
+        tg.close();
+      }
+    };
+
+    document.getElementById("navTon").onclick = () => setAsset("ton");
+    document.getElementById("navStars").onclick = () => setAsset("stars");
+    document.getElementById("navReviews").onclick = () => setScreen("reviews");
+
+    document.getElementById("qtyInput").oninput = renderCalc;
+    document.getElementById("promoInput").oninput = renderCalc;
+
+    document.getElementById("goPayBtn").onclick = () => {
+      const t = COPY[state.lang];
+      const c = calcOrder();
+      const recipient = document.getElementById("recInput").value.trim();
+      if (c.qty <= 0) {
+        alert(t.errQty);
+        return;
+      }
+      if (!recipient) {
+        alert(t.errRec);
+        return;
+      }
+      state.qty = c.qty;
+      state.recipient = recipient;
+      state.enteredPromo = c.code;
+
+      const unitLabel = state.asset === "ton" ? "TON" : "Stars";
+      document.getElementById("payOrderSummary").innerHTML = `
+        <div><b>${c.qty} ${unitLabel}</b> — <b>${c.total.toFixed(2)} грн</b></div>
+        <div class="muted">${recipient}</div>
+      `;
+      setScreen("payment");
+    };
+
+    document.getElementById("copyCardBtn").onclick = async () => {
+      const t = COPY[state.lang];
+      const textToCopy = state.card || document.getElementById("cardNumberText").textContent.trim();
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+      } catch (_) {
+        const tmp = document.createElement("textarea");
+        tmp.value = textToCopy;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        document.body.removeChild(tmp);
+      }
+      const btn = document.getElementById("copyCardBtn");
+      const prev = btn.textContent;
+      btn.textContent = t.copied;
+      setTimeout(() => { btn.textContent = prev || t.copy; }, 1500);
+    };
+
+    document.getElementById("proofInput").onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) {
+        state.proofFileName = "";
+        state.proofDataUrl = "";
+        document.getElementById("proofPreview").classList.add("hidden");
+        return;
+      }
+      state.proofFileName = file.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.proofDataUrl = String(reader.result || "");
+        const img = document.getElementById("proofPreview");
+        img.src = state.proofDataUrl;
+        img.classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    };
+
+    document.getElementById("editDataBtn").onclick = () => setScreen("exchange");
+
+    document.getElementById("submitOrderBtn").onclick = () => {
+      const c = calcOrder();
+      const comment = document.getElementById("commentInput").value.trim();
+      const unitLabel = state.asset === "ton" ? "TON" : "Stars";
+
+      const orderPayload = {
+        action: "miniapp_order",
+        lang: state.lang,
+        asset: state.asset,
+        qty: c.qty,
+        total_uah: c.total,
+        promo_code: c.valid ? state.promoCode : "",
+        discount_pct: c.discPct,
+        recipient: state.recipient,
+        comment: comment,
+        has_screenshot: Boolean(state.proofFileName),
+        screenshot_name: state.proofFileName,
+        delivery_mode: state.asset === "ton" ? "auto_ton" : "auto_fragment_stars"
+      };
+
+      state.lastOrder = orderPayload;
+      document.getElementById("procDetails").innerHTML = `
+        <div><b>${c.qty} ${unitLabel}</b> — <b>${c.total.toFixed(2)} грн</b></div>
+        <div class="muted">${state.recipient}</div>
+        ${state.proofFileName ? `<div class="muted">📎 ${state.proofFileName}</div>` : ""}
+        ${comment ? `<div class="muted">💬 ${comment}</div>` : ""}
+      `;
+      setScreen("processing");
+
+      if (tg && typeof tg.sendData === "function") {
+        tg.sendData(JSON.stringify(orderPayload));
+      }
+    };
+
+    document.getElementById("newOrderBtn").onclick = () => setScreen("exchange");
+
+    document.getElementById("openReviewsChannelBtn").onclick = () => {
+      const url = `https://t.me/${state.reviewsChannel}`;
       if (tg && typeof tg.openTelegramLink === "function") {
         tg.openTelegramLink(url);
       } else {
         window.open(url, "_blank");
-      }
-    }
-
-    function renderPresets() {
-      const box = document.getElementById("presetsBox");
-      const values = state.asset === "ton" ? [1, 3, 5, 10] : [50, 100, 250, 500];
-      box.innerHTML = "";
-      values.forEach((v) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "preset-btn";
-        b.textContent = state.asset === "ton" ? `${v} TON` : `${v} ⭐`;
-        b.onclick = () => {
-          state.qty = v;
-          document.getElementById("qtyInput").value = v;
-          persist();
-          renderSummary();
-        };
-        box.appendChild(b);
-      });
-    }
-
-    function renderSummary() {
-      const t = I18N[state.lang];
-      const qty = Math.max(0, parseFloat(document.getElementById("qtyInput").value || "0") || 0);
-      const rate = state.asset === "ton" ? state.ton_rate : state.stars_rate;
-      const baseSum = qty * rate;
-
-      const codeInput = document.getElementById("promoInput").value.trim().toUpperCase();
-      state.entered_promo = codeInput;
-      persist();
-
-      const hasConfiguredPromo = Boolean(state.promo_code) && state.promo_discount > 0;
-      const promoHint = document.getElementById("promoHint");
-      if (!hasConfiguredPromo) {
-        promoHint.textContent = t.noPromo;
-      } else {
-        promoHint.textContent = t.promoActive(state.promo_code, state.promo_discount);
-      }
-
-      let discountAmount = 0;
-      let appliedCode = "";
-      if (hasConfiguredPromo && codeInput && codeInput === state.promo_code) {
-        discountAmount = baseSum * (state.promo_discount / 100);
-        appliedCode = state.promo_code;
-      }
-
-      const finalSum = Math.max(0, baseSum - discountAmount);
-      const summary = document.getElementById("summaryBox");
-      const discHtml = discountAmount > 0
-        ? `<div>${t.discountLine(state.promo_discount, discountAmount)}</div>`
-        : "";
-      const codeHtml = appliedCode
-        ? `<div class="muted-note">${appliedCode}</div>`
-        : "";
-
-      summary.innerHTML = `
-        <div>${t.total}: <b>${finalSum.toFixed(2)} грн</b></div>
-        ${discHtml}
-        ${codeHtml}
-      `;
-    }
-
-    function renderAll() {
-      const t = I18N[state.lang];
-      document.documentElement.lang = state.lang;
-      document.getElementById("langBtn").textContent = state.lang.toUpperCase();
-      document.getElementById("subtitleText").textContent = t.sub;
-      document.getElementById("topSupportBtn").textContent = t.support;
-      document.getElementById("tabExchangeBtn").textContent = t.tabEx;
-      document.getElementById("tabSupportBtn").textContent = t.tabSup;
-      document.getElementById("tabAdminBtn").textContent = t.tabAdm;
-
-      document.getElementById("tonCardMeta").textContent = t.rateStock(state.ton_rate, state.ton_stock);
-      document.getElementById("starsCardMeta").textContent = t.rateStock(state.stars_rate, state.stars_stock);
-
-      const isTon = state.asset === "ton";
-      document.getElementById("cardTon").classList.toggle("active", isTon);
-      document.getElementById("cardStars").classList.toggle("active", !isTon);
-
-      const img = document.getElementById("pepeImg");
-      img.src = isTon ? "./pepe-ton.jpg" : "./pepe-stars.jpg";
-      img.onerror = () => { img.style.visibility = "hidden"; };
-      img.onload = () => { img.style.visibility = "visible"; };
-
-      document.getElementById("qtyLabel").textContent = isTon ? t.qtyTon : t.qtyStars;
-      document.getElementById("recipientLabel").textContent = isTon ? t.recTon : t.recStars;
-      document.getElementById("recipientInput").placeholder = isTon ? t.recTonPh : t.recStarsPh;
-      document.getElementById("promoLabel").textContent = t.promoLbl;
-      document.getElementById("promoInput").placeholder = t.promoPh;
-      document.getElementById("orderBtn").textContent = t.orderBtn;
-
-      document.getElementById("qtyInput").value = state.qty;
-      document.getElementById("recipientInput").value = state.recipient;
-      document.getElementById("promoInput").value = state.entered_promo;
-
-      document.getElementById("supportTitle").textContent = t.supTitle;
-      document.getElementById("supportDesc").textContent = t.supDesc;
-      document.getElementById("supportContactBox").textContent = `@${cleanUsername(state.support_username, "chapik227zz")}`;
-      document.getElementById("openSupportBtn").textContent = t.supBtn;
-
-      document.getElementById("adminTitle").textContent = t.admTitle;
-      document.getElementById("adminDesc").textContent = t.admDesc;
-      document.getElementById("saveAdminBtn").textContent = t.admSave;
-
-      document.getElementById("admTonRate").value = state.ton_rate;
-      document.getElementById("admTonStock").value = state.ton_stock;
-      document.getElementById("admStarsRate").value = state.stars_rate;
-      document.getElementById("admStarsStock").value = state.stars_stock;
-      document.getElementById("admPromoCode").value = state.promo_code;
-      document.getElementById("admPromoDisc").value = state.promo_discount;
-      document.getElementById("admSupport").value = cleanUsername(state.support_username, "chapik227zz");
-      document.getElementById("admWallet").value = state.ton_wallet;
-
-      renderPresets();
-      renderSummary();
-    }
-
-    document.getElementById("langBtn").onclick = () => {
-      state.lang = state.lang === "uk" ? "ru" : "uk";
-      persist();
-      renderAll();
-    };
-
-    document.getElementById("topSupportBtn").onclick = openSupportChat;
-    document.getElementById("openSupportBtn").onclick = openSupportChat;
-
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.onclick = () => {
-        const target = btn.dataset.tab;
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
-        document.getElementById("tab-exchange").classList.toggle("hidden", target !== "exchange");
-        document.getElementById("tab-support").classList.toggle("hidden", target !== "support");
-        document.getElementById("tab-admin").classList.toggle("hidden", target !== "admin");
-      };
-    });
-
-    document.getElementById("cardTon").onclick = () => {
-      state.asset = "ton";
-      persist();
-      renderAll();
-    };
-
-    document.getElementById("cardStars").onclick = () => {
-      state.asset = "stars";
-      persist();
-      renderAll();
-    };
-
-    document.getElementById("qtyInput").oninput = (e) => {
-      state.qty = parseFloat(e.target.value || "0") || 0;
-      persist();
-      renderSummary();
-    };
-
-    document.getElementById("recipientInput").oninput = (e) => {
-      state.recipient = e.target.value.trim();
-      persist();
-    };
-
-    document.getElementById("promoInput").oninput = renderSummary;
-
-    document.getElementById("saveAdminBtn").onclick = () => {
-      state.ton_rate = parseFloat(document.getElementById("admTonRate").value || "40") || 40;
-      state.ton_stock = parseFloat(document.getElementById("admTonStock").value || "0") || 0;
-      state.stars_rate = parseFloat(document.getElementById("admStarsRate").value || "0.7") || 0.7;
-      state.stars_stock = parseFloat(document.getElementById("admStarsStock").value || "0") || 0;
-      state.promo_code = String(document.getElementById("admPromoCode").value || "").trim().toUpperCase();
-      state.promo_discount = Math.max(0, Math.min(90, parseFloat(document.getElementById("admPromoDisc").value || "0") || 0));
-      state.support_username = cleanUsername(document.getElementById("admSupport").value, "chapik227zz");
-      state.ton_wallet = String(document.getElementById("admWallet").value || "").trim();
-
-      persist();
-      renderAll();
-      document.getElementById("adminStatus").textContent = I18N[state.lang].admSaved;
-
-      if (tg && typeof tg.sendData === "function") {
-        tg.sendData(JSON.stringify({
-          action: "admin_sync_config",
-          config: {
-            ton_rate: state.ton_rate,
-            ton_stock: state.ton_stock,
-            stars_rate: state.stars_rate,
-            stars_stock: state.stars_stock,
-            promo_code: state.promo_code,
-            promo_discount: state.promo_discount,
-            support_username: state.support_username,
-            ton_wallet: state.ton_wallet
-          }
-        }));
-      }
-    };
-
-    document.getElementById("orderBtn").onclick = () => {
-      const t = I18N[state.lang];
-      const qty = parseFloat(document.getElementById("qtyInput").value || "0") || 0;
-      const recipient = document.getElementById("recipientInput").value.trim();
-      if (qty <= 0) {
-        alert(t.needQty);
-        return;
-      }
-      if (!recipient) {
-        alert(t.needRecipient);
-        return;
-      }
-
-      const rate = state.asset === "ton" ? state.ton_rate : state.stars_rate;
-      const baseSum = qty * rate;
-      const codeInput = document.getElementById("promoInput").value.trim().toUpperCase();
-      const validPromo = Boolean(state.promo_code) && state.promo_discount > 0 && codeInput === state.promo_code;
-      const discountPct = validPromo ? state.promo_discount : 0;
-      const totalUah = Number((baseSum * (1 - discountPct / 100)).toFixed(2));
-
-      const orderPayload = {
-        action: "miniapp_order",
-        asset: state.asset,
-        qty: qty,
-        total_uah: totalUah,
-        promo_code: validPromo ? state.promo_code : "",
-        discount_pct: discountPct,
-        recipient: recipient,
-        delivery_mode: state.asset === "ton" ? "auto_ton" : "auto_fragment_stars"
-      };
-
-      if (tg && typeof tg.sendData === "function") {
-        tg.sendData(JSON.stringify(orderPayload));
-      } else {
-        alert(JSON.stringify(orderPayload, null, 2));
       }
     };
 
