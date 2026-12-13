@@ -1,825 +1,550 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NovaDrop — TON & Stars</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaDrop</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b0f17;
-      --card: #131a26;
-      --card-2: #192232;
-      --border: rgba(255, 255, 255, 0.08);
+      --bg: #0d1017;
+      --card: #161b26;
+      --card-2: #1d2433;
+      --border: #2a3347;
       --text: #f3f6fc;
-      --muted: #8e9bb0;
-      --accent: #3b82f6;
-      --accent-2: #f5b921;
-      --success: #10b981;
+      --muted: #98a2b3;
+      --accent: #4f7cff;
+      --accent-2: #22c55e;
       --danger: #ef4444;
-      --radius: 18px;
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      padding: 14px 14px 28px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #152036 0%, var(--bg) 55%);
-      color: var(--text);
-      min-height: 100vh;
-    }
-
-    .app {
-      max-width: 460px;
-      margin: 0 auto;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 84px; }
     .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px;
+      margin-bottom: 12px;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #4f7cff, #7c3aed);
+      display: flex; align-items: center; justify-content: center; font-weight: 800;
     }
-
-    .brand-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #2563eb, #f59e0b);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 16px;
-      color: #fff;
+    .brand-title { font-size: 16px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .pill-btn {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-
-    .brand-title {
-      font-size: 17px;
-      font-weight: 700;
-      line-height: 1.1;
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 2px;
-    }
-
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 8px var(--success);
-    }
-
-    .top-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-ghost {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-    }
-
-    .btn-ghost:active {
-      transform: scale(0.98);
-    }
-
+    .pill-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
-      background: var(--card);
-      padding: 5px;
-      border-radius: 15px;
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 5px;
+      margin-bottom: 12px;
     }
-
     .tab-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 9px 8px;
-      border-radius: 11px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s ease;
+      background: transparent; color: var(--muted); border: none; border-radius: 10px;
+      padding: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-
-    .tab-btn.active {
-      background: var(--card-2);
-      color: var(--text);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .asset-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
+    .tab-btn.active { background: var(--card-2); color: var(--text); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .asset-card {
-      border: 1.5px solid var(--border);
-      background: var(--card-2);
-      border-radius: 15px;
-      padding: 12px;
-      cursor: pointer;
-      transition: 0.2s ease;
-      text-align: left;
-      color: var(--text);
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 12px; cursor: pointer; text-align: left; color: var(--text);
     }
-
-    .asset-card.active.ton {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
+    .asset-card.active { border-color: var(--accent); background: var(--card-2); }
+    .asset-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .asset-meta { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; margin-bottom: 12px;
     }
-
-    .asset-card.active.stars {
-      border-color: var(--accent-2);
-      box-shadow: 0 0 0 1px rgba(245, 185, 33, 0.35);
+    .hero-row { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+    .hero-img {
+      width: 78px; height: 78px; border-radius: 14px; object-fit: cover;
+      background: var(--card-2); border: 1px solid var(--border); flex-shrink: 0;
     }
-
-    .asset-name {
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .asset-meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .qty-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .pepe-stage {
-      width: 108px;
-      height: 108px;
-      border-radius: 16px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      overflow: hidden;
-      flex-shrink: 0;
-      position: relative;
-      display: grid;
-      place-items: center;
-    }
-
-    .pepe-stage img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.25s ease, opacity 0.2s ease;
-    }
-
-    .pepe-stage.bump img {
-      transform: scale(1.06) rotate(-2deg);
-    }
-
-    .qty-controls {
-      flex: 1;
-    }
-
-    .label-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
+    .label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     .input {
-      width: 100%;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-      color: var(--text);
-      font-size: 15px;
-      font-weight: 600;
-      outline: none;
+      width: 100%; background: var(--card-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; font-size: 14px;
+      margin-bottom: 10px;
     }
-
-    .input:focus {
-      border-color: var(--accent);
-    }
-
-    .presets {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
-      flex-wrap: wrap;
-    }
-
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .preset-btn {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 9px;
-      padding: 5px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-
-    .promo-status-empty {
-      font-size: 13px;
-      color: var(--muted);
-      background: var(--card-2);
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-      text-align: center;
+    .summary {
+      background: var(--card-2); border-radius: 12px; padding: 12px; margin-bottom: 12px;
+      font-size: 13px; line-height: 1.55;
     }
-
-    .promo-row {
-      display: flex;
-      gap: 8px;
+    .submit-btn {
+      width: 100%; background: var(--accent); color: #fff; border: none;
+      border-radius: 14px; padding: 13px; font-size: 15px; font-weight: 700; cursor: pointer;
     }
-
-    .btn-apply {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 0 14px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      white-space: nowrap;
+    .submit-btn.success { background: var(--accent-2); color: #08130b; }
+    .muted-note { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .status-banner {
+      font-size: 12px; color: var(--accent-2); margin-bottom: 10px; min-height: 16px;
     }
-
-    .promo-msg {
-      font-size: 12px;
-      margin-top: 8px;
-      min-height: 16px;
-    }
-
-    .promo-msg.ok { color: var(--success); }
-    .promo-msg.err { color: var(--danger); }
-
-    .summary-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 14px;
-      margin-bottom: 8px;
-      color: var(--muted);
-    }
-
-    .summary-line.total {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      color: var(--text);
-      font-size: 17px;
-      font-weight: 800;
-    }
-
-    .btn-primary {
-      width: 100%;
-      border: none;
-      border-radius: 15px;
-      padding: 14px;
-      font-size: 15px;
-      font-weight: 800;
-      color: #fff;
-      background: linear-gradient(135deg, #2563eb, #3b82f6);
-      cursor: pointer;
-      margin-top: 8px;
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .faq-item {
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .faq-item:last-child {
-      border-bottom: none;
-    }
-
-    .faq-q {
-      font-weight: 700;
-      font-size: 14px;
-      margin-bottom: 4px;
-    }
-
-    .faq-a {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.45;
-    }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <div class="brand">
-        <div class="brand-badge">ND</div>
-        <div>
-          <div class="brand-title">NovaDrop</div>
-          <div class="brand-sub">
-            <span class="live-dot"></span>
-            <span id="syncText">Синхронизировано</span>
-          </div>
-        </div>
-      </div>
-      <div class="top-actions">
-        <button class="btn-ghost" id="refreshBtn" type="button">↻</button>
-        <a class="btn-ghost" id="supportTopLink" href="https://t.me/chapik227zz" target="_blank">💬 Поддержка</a>
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">ND</div>
+      <div>
+        <div class="brand-title">NovaDrop</div>
+        <div class="brand-sub" id="subtitleText">Швидкий обмін</div>
       </div>
     </div>
-
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="exchange" type="button">Обмен</button>
-      <button class="tab-btn" data-tab="support" type="button">Поддержка</button>
-      <button class="tab-btn hidden" id="adminTabBtn" data-tab="admin" type="button">Админ</button>
-    </div>
-
-    <!-- ВКЛАДКА ОБМЕН -->
-    <div id="tab-exchange">
-      <div class="asset-switch">
-        <button class="asset-card ton active" id="selectTon" type="button">
-          <div class="asset-name">💎 TON</div>
-          <div class="asset-meta" id="tonMeta">Курс: — грн • В наличии: —</div>
-        </button>
-        <button class="asset-card stars" id="selectStars" type="button">
-          <div class="asset-name">⭐ Stars</div>
-          <div class="asset-meta" id="starsMeta">Курс: — грн • В наличии: —</div>
-        </button>
-      </div>
-
-      <div class="card">
-        <div class="qty-box">
-          <div class="pepe-stage" id="pepeStage">
-            <img id="pepeImg" src="./pepe-ton.jpg" alt="NovaDrop Plush Pepe" />
-          </div>
-          <div class="qty-controls">
-            <div class="label-row">
-              <span id="qtyLabel">Количество TON</span>
-              <span id="autoBadge" style="color: var(--success); font-weight: 700;">⚡ Автовыдача</span>
-            </div>
-            <input class="input" id="qtyInput" type="number" min="0.1" step="any" value="1" />
-            <div class="presets" id="presetsBox"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="label-row">
-          <span id="recipientLabel">Кошелёк TON получателя</span>
-        </div>
-        <input class="input" id="recipientInput" type="text" placeholder="EQ... или @username" />
-      </div>
-
-      <div class="card">
-        <div id="promoEmptyBox" class="promo-status-empty hidden">
-          Сейчас нет доступных промокодов
-        </div>
-
-        <div id="promoActiveBox">
-          <div class="label-row">
-            <span>Введите промокод</span>
-            <span id="promoHint"></span>
-          </div>
-          <div class="promo-row">
-            <input class="input" id="promoInput" type="text" placeholder="Например: NOVA10" />
-            <button class="btn-apply" id="applyPromoBtn" type="button">Применить</button>
-          </div>
-          <div class="promo-msg" id="promoMsg"></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="summary-line">
-          <span>Цена за единицу</span>
-          <span id="unitPriceText">— грн</span>
-        </div>
-        <div class="summary-line" id="discountRow" style="display: none;">
-          <span id="discountLabel">Скидка</span>
-          <span id="discountValueText" style="color: var(--success);">—</span>
-        </div>
-        <div class="summary-line total">
-          <span>К оплате</span>
-          <span id="totalPriceText">— грн</span>
-        </div>
-        <button class="btn-primary" id="submitOrderBtn" type="button">Оформить заказ</button>
-      </div>
-    </div>
-
-    <!-- ВКЛАДКА ПОДДЕРЖКА -->
-    <div id="tab-support" class="hidden">
-      <div class="card">
-        <div style="font-weight: 700; font-size: 16px; margin-bottom: 8px;">Служба поддержки NovaDrop</div>
-        <div class="faq-a" style="margin-bottom: 12px;">
-          Если возник вопрос по оплате, автовыдаче TON / Stars через Fragment или промокоду — напишите оператору.
-        </div>
-
-        <a class="btn-primary" id="supportChatBtn" href="https://t.me/chapik227zz" target="_blank" style="display: block; text-align: center; text-decoration: none;">
-          Написать в поддержку
-        </a>
-      </div>
-
-      <div class="card">
-        <div class="faq-item">
-          <div class="faq-q">Как работает автовыдача?</div>
-          <div class="faq-a">После подтверждения оплаты заказ автоматически ставится в очередь выдачи TON на кошелёк или Stars через Fragment.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">Как применяется промокод?</div>
-          <div class="faq-a">Когда промокод активен, введите его в поле промокода — скидка автоматически пересчитает итоговую сумму.</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ВКЛАДКА АДМИН (ТОЛЬКО ДЛЯ ADMIN_ID) -->
-    <div id="tab-admin" class="hidden">
-      <div class="card">
-        <div style="font-weight: 700; font-size: 15px; margin-bottom: 10px;">Быстрые настройки (синхронизация)</div>
-        <div class="label-row"><span>Курс TON (грн)</span></div>
-        <input class="input" id="admTonRate" type="number" step="0.01" style="margin-bottom: 8px;" />
-
-        <div class="label-row"><span>Наличие TON</span></div>
-        <input class="input" id="admTonStock" type="number" step="0.01" style="margin-bottom: 8px;" />
-
-        <div class="label-row"><span>Курс Stars (грн)</span></div>
-        <input class="input" id="admStarsRate" type="number" step="0.01" style="margin-bottom: 8px;" />
-
-        <div class="label-row"><span>Наличие Stars</span></div>
-        <input class="input" id="admStarsStock" type="number" step="1" style="margin-bottom: 8px;" />
-
-        <div class="label-row"><span>Промокод (пусто = нет доступных промокодов)</span></div>
-        <input class="input" id="admPromoCode" type="text" placeholder="NOVA10" style="margin-bottom: 8px;" />
-
-        <div class="label-row"><span>Скидка по промокоду (%)</span></div>
-        <input class="input" id="admPromoDiscount" type="number" min="0" max="90" step="1" style="margin-bottom: 8px;" />
-
-        <div class="label-row"><span>Юзернейм поддержки (без @)</span></div>
-        <input class="input" id="admSupportUser" type="text" placeholder="SUPPORT_USERNAME" style="margin-bottom: 10px;" />
-
-        <button class="btn-primary" id="saveAdminLocalBtn" type="button">Применить и отправить в бот</button>
-        <div class="promo-msg" id="adminSaveMsg"></div>
-      </div>
+    <div class="top-actions">
+      <button class="pill-btn" id="langBtn" type="button">UA</button>
+      <button class="pill-btn primary" id="topSupportBtn" type="button">Підтримка</button>
     </div>
   </div>
 
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="exchange" id="tabExchangeBtn" type="button">Обмін</button>
+    <button class="tab-btn" data-tab="support" id="tabSupportBtn" type="button">Підтримка</button>
+    <button class="tab-btn" data-tab="admin" id="tabAdminBtn" type="button">Адмін</button>
+  </div>
+
+  <!-- Вкладка Обмін -->
+  <div id="tab-exchange">
+    <div class="grid-2">
+      <button class="asset-card active" id="cardTon" type="button">
+        <div class="asset-name">💎 TON</div>
+        <div class="asset-meta" id="tonCardMeta">Курс: 40.00 грн • Наявно: 10</div>
+      </button>
+      <button class="asset-card" id="cardStars" type="button">
+        <div class="asset-name">⭐ Stars</div>
+        <div class="asset-meta" id="starsCardMeta">Курс: 0.70 грн • Наявно: 100</div>
+      </button>
+    </div>
+
+    <div class="box">
+      <div class="hero-row">
+        <img id="pepeImg" class="hero-img" src="./pepe-ton.jpg" alt="NovaDrop Plush Pepe" />
+        <div style="flex:1">
+          <label class="label" id="qtyLabel" for="qtyInput">Кількість TON</label>
+          <input class="input" id="qtyInput" type="number" step="any" min="0.1" value="1" />
+        </div>
+      </div>
+
+      <div class="presets" id="presetsBox"></div>
+
+      <label class="label" id="recipientLabel" for="recipientInput">Гаманець TON отримувача</label>
+      <input class="input" id="recipientInput" type="text" placeholder="UQ... або EQ..." />
+
+      <label class="label" id="promoLabel" for="promoInput">Промокод</label>
+      <input class="input" id="promoInput" type="text" placeholder="Введіть промокод" />
+      <div class="muted-note" id="promoHint" style="margin-bottom:10px;">Немає доступних промокодів</div>
+
+      <div class="summary" id="summaryBox"></div>
+
+      <button class="submit-btn" id="orderBtn" type="button">Оформити замовлення</button>
+    </div>
+  </div>
+
+  <!-- Вкладка Підтримка -->
+  <div id="tab-support" class="box hidden">
+    <div class="asset-name" style="margin-bottom:8px;" id="supportTitle">Підтримка NovaDrop</div>
+    <p class="muted-note" id="supportDesc" style="margin-bottom:12px;">
+      Якщо виникли питання щодо оплати, курсу або видачі — напишіть напряму в Telegram.
+    </p>
+    <div class="summary" id="supportContactBox">@chapik227zz</div>
+    <button class="submit-btn success" id="openSupportBtn" type="button">Написати в підтримку</button>
+  </div>
+
+  <!-- Вкладка Адмін -->
+  <div id="tab-admin" class="box hidden">
+    <div class="asset-name" style="margin-bottom:6px;" id="adminTitle">Налаштування магазину</div>
+    <p class="muted-note" id="adminDesc" style="margin-bottom:10px;">
+      Зміни застосовуються в інтерфейсі одразу та відправляються в бота для збереження в конфіг.
+    </p>
+    <div class="status-banner" id="adminStatus"></div>
+
+    <label class="label" for="admTonRate">Курс TON (грн)</label>
+    <input class="input" id="admTonRate" type="number" step="any" />
+
+    <label class="label" for="admTonStock">Наявність TON</label>
+    <input class="input" id="admTonStock" type="number" step="any" />
+
+    <label class="label" for="admStarsRate">Курс Stars (грн)</label>
+    <input class="input" id="admStarsRate" type="number" step="any" />
+
+    <label class="label" for="admStarsStock">Наявність Stars</label>
+    <input class="input" id="admStarsStock" type="number" step="1" />
+
+    <label class="label" for="admPromoCode">Промокод</label>
+    <input class="input" id="admPromoCode" type="text" placeholder="Наприклад: NOVA10" />
+
+    <label class="label" for="admPromoDisc">Знижка (%)</label>
+    <input class="input" id="admPromoDisc" type="number" step="any" min="0" max="90" />
+
+    <label class="label" for="admSupport">Юзернейм підтримки (без @ або з @)</label>
+    <input class="input" id="admSupport" type="text" placeholder="chapik227zz" />
+
+    <label class="label" for="admWallet">Публічний TON-гаманець</label>
+    <input class="input" id="admWallet" type="text" placeholder="UQ..." />
+
+    <button class="submit-btn success" id="saveAdminBtn" type="button">Зберегти та синхронізувати з ботом</button>
+  </div>
+
   <script>
-    const tg = window.Telegram?.WebApp;
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
       tg.expand();
     }
 
-    const ADMIN_ID = 6108159955;
-    // Если подключишь внешний JSON/API эндпоинт для мгновенного синка — впиши URL сюда:
-    const CONFIG_URL = "";
+    const STORAGE_KEY = "novadrop_state_v1";
+    const qs = new URLSearchParams(window.location.search);
 
-    const urlParams = new URLSearchParams(window.location.search);
+    function cleanUsername(val, fallback = "chapik227zz") {
+      const raw = String(val || "").trim().replace(/^@+/, "");
+      if (!raw || raw.toUpperCase() === "SUPPORT_USERNAME") return fallback;
+      return raw;
+    }
 
-    let state = {
-      asset: "ton", // "ton" | "stars"
+    const initialState = {
+      lang: (qs.get("lang") || "uk").toLowerCase() === "ru" ? "ru" : "uk",
+      asset: "ton",
+      ton_rate: parseFloat(qs.get("ton_rate") || "40") || 40,
+      ton_stock: parseFloat(qs.get("ton_stock") || qs.get("stock_ton") || "10") || 10,
+      stars_rate: parseFloat(qs.get("stars_rate") || qs.get("star_rate") || "0.7") || 0.7,
+      stars_stock: parseFloat(qs.get("stars_stock") || qs.get("stock_stars") || "100") || 100,
+      promo_code: String(qs.get("promo_code") || "").trim().toUpperCase(),
+      promo_discount: parseFloat(qs.get("promo_discount") || "0") || 0,
+      support_username: cleanUsername(qs.get("support"), "chapik227zz"),
+      ton_wallet: String(qs.get("ton_wallet") || "").trim(),
       qty: 1,
       recipient: "",
-      promoInput: "",
-      appliedPromo: null, // { code, discount }
-      config: {
-        ton_rate: parseFloat(urlParams.get("ton_rate")) || 40.0,
-        ton_stock: parseFloat(urlParams.get("ton_stock")) || 5.0,
-        stars_rate: parseFloat(urlParams.get("stars_rate")) || 0.7,
-        stars_stock: parseFloat(urlParams.get("stars_stock")) || 150,
-        promo_code: (urlParams.get("promo_code") || "").trim().toUpperCase(),
-        promo_discount: parseFloat(urlParams.get("promo_discount")) || 0,
-        support_username: (urlParams.get("support") || "SUPPORT_USERNAME").replace(/^@/, ""),
-        auto_ton: true,
-        auto_stars_fragment: true
+      entered_promo: ""
+    };
+
+    let state = { ...initialState };
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved && typeof saved === "object") {
+        state = {
+          ...state,
+          ...saved,
+          support_username: cleanUsername(saved.support_username || state.support_username, "chapik227zz")
+        };
+      }
+    } catch (_) {}
+
+    const I18N = {
+      uk: {
+        sub: "Швидкий обмін",
+        support: "Підтримка",
+        tabEx: "Обмін",
+        tabSup: "Підтримка",
+        tabAdm: "Адмін",
+        rateStock: (r, s) => `Курс: ${Number(r).toFixed(2)} грн • Наявно: ${s}`,
+        qtyTon: "Кількість TON",
+        qtyStars: "Кількість Stars",
+        recTon: "Гаманець TON отримувача",
+        recStars: "@username отримувача Stars",
+        recTonPh: "UQ... або EQ...",
+        recStarsPh: "@username",
+        promoLbl: "Промокод",
+        promoPh: "Введіть промокод",
+        noPromo: "Зараз немає доступних промокодів",
+        promoActive: (c, d) => `Активний промокод: ${c} (-${d}%)`,
+        total: "До сплати",
+        discountLine: (d, sum) => `Знижка ${d}%: -${sum.toFixed(2)} грн`,
+        orderBtn: "Оформити замовлення",
+        supTitle: "Підтримка NovaDrop",
+        supDesc: "Якщо виникли питання щодо оплати, курсу або видачі — напишіть напряму.",
+        supBtn: "Написати в підтримку",
+        admTitle: "Налаштування магазину",
+        admDesc: "Зміни одразу оновлюють екран і надсилаються в бота.",
+        admSave: "Зберегти та синхронізувати з ботом",
+        admSaved: "Збережено локально та відправлено в бота ✅",
+        needRecipient: "Вкажіть отримувача перед оформленням замовлення.",
+        needQty: "Вкажіть коректну кількість."
+      },
+      ru: {
+        sub: "Быстрый обмен",
+        support: "Поддержка",
+        tabEx: "Обмен",
+        tabSup: "Поддержка",
+        tabAdm: "Админ",
+        rateStock: (r, s) => `Курс: ${Number(r).toFixed(2)} грн • В наличии: ${s}`,
+        qtyTon: "Количество TON",
+        qtyStars: "Количество Stars",
+        recTon: "Кошелёк TON получателя",
+        recStars: "@username получателя Stars",
+        recTonPh: "UQ... или EQ...",
+        recStarsPh: "@username",
+        promoLbl: "Промокод",
+        promoPh: "Введите промокод",
+        noPromo: "Сейчас нет доступных промокодов",
+        promoActive: (c, d) => `Активный промокод: ${c} (-${d}%)`,
+        total: "К оплате",
+        discountLine: (d, sum) => `Скидка ${d}%: -${sum.toFixed(2)} грн`,
+        orderBtn: "Оформить заказ",
+        supTitle: "Поддержка NovaDrop",
+        supDesc: "Если возникли вопросы по оплате, курсу или выдаче — напишите напрямую.",
+        supBtn: "Написать в поддержку",
+        admTitle: "Настройки магазина",
+        admDesc: "Изменения сразу обновляют экран и отправляются в бота.",
+        admSave: "Сохранить и синхронизировать с ботом",
+        admSaved: "Сохранено локально и отправлено в бота ✅",
+        needRecipient: "Укажите получателя перед оформлением заказа.",
+        needQty: "Укажите корректное количество."
       }
     };
 
-    const el = (id) => document.getElementById(id);
-
-    function bumpPepe() {
-      const stage = el("pepeStage");
-      stage.classList.remove("bump");
-      void stage.offsetWidth;
-      stage.classList.add("bump");
-      setTimeout(() => stage.classList.remove("bump"), 250);
+    function persist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
     }
 
-    function applySupportLink() {
-      const clean = (state.config.support_username || "SUPPORT_USERNAME").replace(/^@/, "");
-      const url = `https://t.me/${clean}`;
-      el("supportTopLink").href = url;
-      el("supportChatBtn").href = url;
+    function openSupportChat() {
+      const uname = cleanUsername(state.support_username, "chapik227zz");
+      const url = `https://t.me/${uname}`;
+      if (tg && typeof tg.openTelegramLink === "function") {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, "_blank");
+      }
     }
 
     function renderPresets() {
-      const box = el("presetsBox");
+      const box = document.getElementById("presetsBox");
+      const values = state.asset === "ton" ? [1, 3, 5, 10] : [50, 100, 250, 500];
       box.innerHTML = "";
-      const list = state.asset === "ton" ? [1, 3, 5, 10] : [50, 100, 250, 500];
-      list.forEach((val) => {
+      values.forEach((v) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "preset-btn";
-        b.textContent = state.asset === "ton" ? `${val} TON` : `${val} ⭐`;
+        b.textContent = state.asset === "ton" ? `${v} TON` : `${v} ⭐`;
         b.onclick = () => {
-          state.qty = val;
-          el("qtyInput").value = val;
-          bumpPepe();
-          render();
+          state.qty = v;
+          document.getElementById("qtyInput").value = v;
+          persist();
+          renderSummary();
         };
         box.appendChild(b);
       });
     }
 
-    function renderPromoBox() {
-      const hasPromo = Boolean(state.config.promo_code && state.config.promo_discount > 0);
-      if (!hasPromo) {
-        el("promoEmptyBox").classList.remove("hidden");
-        el("promoActiveBox").classList.add("hidden");
-        state.appliedPromo = null;
+    function renderSummary() {
+      const t = I18N[state.lang];
+      const qty = Math.max(0, parseFloat(document.getElementById("qtyInput").value || "0") || 0);
+      const rate = state.asset === "ton" ? state.ton_rate : state.stars_rate;
+      const baseSum = qty * rate;
+
+      const codeInput = document.getElementById("promoInput").value.trim().toUpperCase();
+      state.entered_promo = codeInput;
+      persist();
+
+      const hasConfiguredPromo = Boolean(state.promo_code) && state.promo_discount > 0;
+      const promoHint = document.getElementById("promoHint");
+      if (!hasConfiguredPromo) {
+        promoHint.textContent = t.noPromo;
       } else {
-        el("promoEmptyBox").classList.add("hidden");
-        el("promoActiveBox").classList.remove("hidden");
-        el("promoHint").textContent = `Активен код: ${state.config.promo_code} (-${state.config.promo_discount}%)`;
-        if (state.appliedPromo && state.appliedPromo.code !== state.config.promo_code) {
-          state.appliedPromo = null;
-        }
+        promoHint.textContent = t.promoActive(state.promo_code, state.promo_discount);
       }
+
+      let discountAmount = 0;
+      let appliedCode = "";
+      if (hasConfiguredPromo && codeInput && codeInput === state.promo_code) {
+        discountAmount = baseSum * (state.promo_discount / 100);
+        appliedCode = state.promo_code;
+      }
+
+      const finalSum = Math.max(0, baseSum - discountAmount);
+      const summary = document.getElementById("summaryBox");
+      const discHtml = discountAmount > 0
+        ? `<div>${t.discountLine(state.promo_discount, discountAmount)}</div>`
+        : "";
+      const codeHtml = appliedCode
+        ? `<div class="muted-note">${appliedCode}</div>`
+        : "";
+
+      summary.innerHTML = `
+        <div>${t.total}: <b>${finalSum.toFixed(2)} грн</b></div>
+        ${discHtml}
+        ${codeHtml}
+      `;
     }
 
-    function computeTotals() {
+    function renderAll() {
+      const t = I18N[state.lang];
+      document.documentElement.lang = state.lang;
+      document.getElementById("langBtn").textContent = state.lang.toUpperCase();
+      document.getElementById("subtitleText").textContent = t.sub;
+      document.getElementById("topSupportBtn").textContent = t.support;
+      document.getElementById("tabExchangeBtn").textContent = t.tabEx;
+      document.getElementById("tabSupportBtn").textContent = t.tabSup;
+      document.getElementById("tabAdminBtn").textContent = t.tabAdm;
+
+      document.getElementById("tonCardMeta").textContent = t.rateStock(state.ton_rate, state.ton_stock);
+      document.getElementById("starsCardMeta").textContent = t.rateStock(state.stars_rate, state.stars_stock);
+
       const isTon = state.asset === "ton";
-      const rate = isTon ? Number(state.config.ton_rate || 0) : Number(state.config.stars_rate || 0);
-      const stock = isTon ? Number(state.config.ton_stock || 0) : Number(state.config.stars_stock || 0);
-      const qty = Math.max(0, Number(state.qty || 0));
+      document.getElementById("cardTon").classList.toggle("active", isTon);
+      document.getElementById("cardStars").classList.toggle("active", !isTon);
 
-      const rawSum = qty * rate;
-      let discountPct = 0;
-      if (state.appliedPromo && state.config.promo_code && state.appliedPromo.code === state.config.promo_code) {
-        discountPct = Number(state.config.promo_discount || 0);
-      }
+      const img = document.getElementById("pepeImg");
+      img.src = isTon ? "./pepe-ton.jpg" : "./pepe-stars.jpg";
+      img.onerror = () => { img.style.visibility = "hidden"; };
+      img.onload = () => { img.style.visibility = "visible"; };
 
-      const discountAmount = rawSum * (discountPct / 100);
-      const finalSum = Math.max(0, rawSum - discountAmount);
+      document.getElementById("qtyLabel").textContent = isTon ? t.qtyTon : t.qtyStars;
+      document.getElementById("recipientLabel").textContent = isTon ? t.recTon : t.recStars;
+      document.getElementById("recipientInput").placeholder = isTon ? t.recTonPh : t.recStarsPh;
+      document.getElementById("promoLabel").textContent = t.promoLbl;
+      document.getElementById("promoInput").placeholder = t.promoPh;
+      document.getElementById("orderBtn").textContent = t.orderBtn;
 
-      return { isTon, rate, stock, qty, rawSum, discountPct, discountAmount, finalSum };
-    }
+      document.getElementById("qtyInput").value = state.qty;
+      document.getElementById("recipientInput").value = state.recipient;
+      document.getElementById("promoInput").value = state.entered_promo;
 
-    function render() {
-      const { isTon, rate, stock, qty, discountPct, discountAmount, finalSum } = computeTotals();
+      document.getElementById("supportTitle").textContent = t.supTitle;
+      document.getElementById("supportDesc").textContent = t.supDesc;
+      document.getElementById("supportContactBox").textContent = `@${cleanUsername(state.support_username, "chapik227zz")}`;
+      document.getElementById("openSupportBtn").textContent = t.supBtn;
 
-      el("selectTon").classList.toggle("active", isTon);
-      el("selectStars").classList.toggle("active", !isTon);
+      document.getElementById("adminTitle").textContent = t.admTitle;
+      document.getElementById("adminDesc").textContent = t.admDesc;
+      document.getElementById("saveAdminBtn").textContent = t.admSave;
 
-      el("tonMeta").textContent = `Курс: ${Number(state.config.ton_rate).toFixed(2)} грн • В наличии: ${state.config.ton_stock}`;
-      el("starsMeta").textContent = `Курс: ${Number(state.config.stars_rate).toFixed(2)} грн • В наличии: ${state.config.stars_stock}`;
+      document.getElementById("admTonRate").value = state.ton_rate;
+      document.getElementById("admTonStock").value = state.ton_stock;
+      document.getElementById("admStarsRate").value = state.stars_rate;
+      document.getElementById("admStarsStock").value = state.stars_stock;
+      document.getElementById("admPromoCode").value = state.promo_code;
+      document.getElementById("admPromoDisc").value = state.promo_discount;
+      document.getElementById("admSupport").value = cleanUsername(state.support_username, "chapik227zz");
+      document.getElementById("admWallet").value = state.ton_wallet;
 
-      el("pepeImg").src = isTon ? "./pepe-ton.jpg" : "./pepe-stars.jpg";
-      el("qtyLabel").textContent = isTon ? "Количество TON" : "Количество Stars";
-      el("autoBadge").textContent = isTon ? "⚡ Автовыдача TON" : "⚡ Автовыдача Fragment";
-
-      el("recipientLabel").textContent = isTon ? "Кошелёк TON получателя" : "@username получателя Stars";
-      el("recipientInput").placeholder = isTon ? "UQ... или EQ..." : "@username";
-
-      renderPromoBox();
-      applySupportLink();
-
-      el("unitPriceText").textContent = `${rate.toFixed(2)} грн`;
-
-      if (discountPct > 0 && discountAmount > 0) {
-        el("discountRow").style.display = "flex";
-        el("discountLabel").textContent = `Скидка (${discountPct}%)`;
-        el("discountValueText").textContent = `-${discountAmount.toFixed(2)} грн`;
-      } else {
-        el("discountRow").style.display = "none";
-      }
-
-      el("totalPriceText").textContent = `${finalSum.toFixed(2)} грн`;
-
-      const outOfStock = qty <= 0 || qty > stock;
-      const submitBtn = el("submitOrderBtn");
-      if (qty <= 0) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Введите количество";
-      } else if (qty > stock) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Недостаточно в наличии";
-      } else {
-        submitBtn.disabled = false;
-        submitBtn.textContent = `Оплатить ${finalSum.toFixed(2)} грн`;
-      }
-    }
-
-    async function syncConfig() {
-      if (!CONFIG_URL) {
-        el("syncText").textContent = "Локальный конфиг";
-        render();
-        return;
-      }
-      try {
-        const res = await fetch(`${CONFIG_URL}?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP");
-        const data = await res.json();
-        state.config = { ...state.config, ...data };
-        el("syncText").textContent = "Онлайн-синк активен";
-        render();
-      } catch (e) {
-        el("syncText").textContent = "Кэш настроек";
-        render();
-      }
-    }
-
-    // События
-    el("selectTon").onclick = () => {
-      state.asset = "ton";
-      state.qty = 1;
-      el("qtyInput").value = 1;
       renderPresets();
-      bumpPepe();
-      render();
+      renderSummary();
+    }
+
+    document.getElementById("langBtn").onclick = () => {
+      state.lang = state.lang === "uk" ? "ru" : "uk";
+      persist();
+      renderAll();
     };
 
-    el("selectStars").onclick = () => {
-      state.asset = "stars";
-      state.qty = 100;
-      el("qtyInput").value = 100;
-      renderPresets();
-      bumpPepe();
-      render();
-    };
+    document.getElementById("topSupportBtn").onclick = openSupportChat;
+    document.getElementById("openSupportBtn").onclick = openSupportChat;
 
-    el("qtyInput").addEventListener("input", (e) => {
-      state.qty = parseFloat(e.target.value) || 0;
-      bumpPepe();
-      render();
-    });
-
-    el("recipientInput").addEventListener("input", (e) => {
-      state.recipient = e.target.value.trim();
-    });
-
-    el("applyPromoBtn").onclick = () => {
-      const code = (el("promoInput").value || "").trim().toUpperCase();
-      const msg = el("promoMsg");
-      if (!state.config.promo_code || state.config.promo_discount <= 0) {
-        msg.className = "promo-msg err";
-        msg.textContent = "Сейчас нет доступных промокодов";
-        return;
-      }
-      if (!code) {
-        msg.className = "promo-msg err";
-        msg.textContent = "Введите промокод";
-        return;
-      }
-      if (code === state.config.promo_code.toUpperCase()) {
-        state.appliedPromo = { code, discount: Number(state.config.promo_discount) };
-        msg.className = "promo-msg ok";
-        msg.textContent = `Промокод ${code} применён! Скидка ${state.config.promo_discount}%`;
-        render();
-      } else {
-        state.appliedPromo = null;
-        msg.className = "promo-msg err";
-        msg.textContent = "Неверный или неактивный промокод";
-        render();
-      }
-    };
-
-    el("submitOrderBtn").onclick = () => {
-      const calc = computeTotals();
-      const recipient = el("recipientInput").value.trim();
-      if (!recipient) {
-        alert(calc.isTon ? "Укажите кошелёк TON" : "Укажите @username получателя");
-        return;
-      }
-
-      const payload = {
-        action: "miniapp_order",
-        asset: state.asset,
-        qty: calc.qty,
-        unit_price: calc.rate,
-        discount_pct: calc.discountPct,
-        total_uah: Number(calc.finalSum.toFixed(2)),
-        promo_code: state.appliedPromo ? state.appliedPromo.code : null,
-        recipient: recipient,
-        delivery_mode: calc.isTon ? "auto_ton" : "auto_fragment_stars",
-        tg_username: tg?.initDataUnsafe?.user?.username || null,
-        tg_user_id: tg?.initDataUnsafe?.user?.id || null
-      };
-
-      if (tg && tg.sendData) {
-        tg.sendData(JSON.stringify(payload));
-      } else {
-        console.log("Order payload:", payload);
-        alert("Заказ сформирован (тест вне Telegram): " + JSON.stringify(payload));
-      }
-    };
-
-    // Вкладки
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.onclick = () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const tab = btn.dataset.tab;
-        ["exchange", "support", "admin"].forEach((t) => {
-          el(`tab-${t}`).classList.toggle("hidden", t !== tab);
-        });
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.getElementById("tab-exchange").classList.toggle("hidden", target !== "exchange");
+        document.getElementById("tab-support").classList.toggle("hidden", target !== "support");
+        document.getElementById("tab-admin").classList.toggle("hidden", target !== "admin");
       };
     });
 
-    // Админ-вкладка
-    const currentUserId = tg?.initDataUnsafe?.user?.id;
-    if (currentUserId === ADMIN_ID) {
-      el("adminTabBtn").classList.remove("hidden");
-      el("admTonRate").value = state.config.ton_rate;
-      el("admTonStock").value = state.config.ton_stock;
-      el("admStarsRate").value = state.config.stars_rate;
-      el("admStarsStock").value = state.config.stars_stock;
-      el("admPromoCode").value = state.config.promo_code;
-      el("admPromoDiscount").value = state.config.promo_discount;
-      el("admSupportUser").value = state.config.support_username;
-
-      el("saveAdminLocalBtn").onclick = () => {
-        state.config.ton_rate = parseFloat(el("admTonRate").value) || state.config.ton_rate;
-        state.config.ton_stock = parseFloat(el("admTonStock").value) ?? state.config.ton_stock;
-        state.config.stars_rate = parseFloat(el("admStarsRate").value) || state.config.stars_rate;
-        state.config.stars_stock = parseFloat(el("admStarsStock").value) ?? state.config.stars_stock;
-        state.config.promo_code = (el("admPromoCode").value || "").trim().toUpperCase();
-        state.config.promo_discount = parseFloat(el("admPromoDiscount").value) || 0;
-        state.config.support_username = (el("admSupportUser").value || "SUPPORT_USERNAME").replace(/^@/, "");
-
-        render();
-        el("adminSaveMsg").className = "promo-msg ok";
-        el("adminSaveMsg").textContent = "Настройки обновлены в интерфейсе!";
-
-        if (tg && tg.sendData) {
-          tg.sendData(JSON.stringify({
-            action: "admin_sync_config",
-            config: state.config
-          }));
-        }
-      };
-    }
-
-    el("refreshBtn").onclick = () => {
-      bumpPepe();
-      syncConfig();
+    document.getElementById("cardTon").onclick = () => {
+      state.asset = "ton";
+      persist();
+      renderAll();
     };
 
-    renderPresets();
-    syncConfig();
-    setInterval(syncConfig, 5000);
+    document.getElementById("cardStars").onclick = () => {
+      state.asset = "stars";
+      persist();
+      renderAll();
+    };
+
+    document.getElementById("qtyInput").oninput = (e) => {
+      state.qty = parseFloat(e.target.value || "0") || 0;
+      persist();
+      renderSummary();
+    };
+
+    document.getElementById("recipientInput").oninput = (e) => {
+      state.recipient = e.target.value.trim();
+      persist();
+    };
+
+    document.getElementById("promoInput").oninput = renderSummary;
+
+    document.getElementById("saveAdminBtn").onclick = () => {
+      state.ton_rate = parseFloat(document.getElementById("admTonRate").value || "40") || 40;
+      state.ton_stock = parseFloat(document.getElementById("admTonStock").value || "0") || 0;
+      state.stars_rate = parseFloat(document.getElementById("admStarsRate").value || "0.7") || 0.7;
+      state.stars_stock = parseFloat(document.getElementById("admStarsStock").value || "0") || 0;
+      state.promo_code = String(document.getElementById("admPromoCode").value || "").trim().toUpperCase();
+      state.promo_discount = Math.max(0, Math.min(90, parseFloat(document.getElementById("admPromoDisc").value || "0") || 0));
+      state.support_username = cleanUsername(document.getElementById("admSupport").value, "chapik227zz");
+      state.ton_wallet = String(document.getElementById("admWallet").value || "").trim();
+
+      persist();
+      renderAll();
+      document.getElementById("adminStatus").textContent = I18N[state.lang].admSaved;
+
+      if (tg && typeof tg.sendData === "function") {
+        tg.sendData(JSON.stringify({
+          action: "admin_sync_config",
+          config: {
+            ton_rate: state.ton_rate,
+            ton_stock: state.ton_stock,
+            stars_rate: state.stars_rate,
+            stars_stock: state.stars_stock,
+            promo_code: state.promo_code,
+            promo_discount: state.promo_discount,
+            support_username: state.support_username,
+            ton_wallet: state.ton_wallet
+          }
+        }));
+      }
+    };
+
+    document.getElementById("orderBtn").onclick = () => {
+      const t = I18N[state.lang];
+      const qty = parseFloat(document.getElementById("qtyInput").value || "0") || 0;
+      const recipient = document.getElementById("recipientInput").value.trim();
+      if (qty <= 0) {
+        alert(t.needQty);
+        return;
+      }
+      if (!recipient) {
+        alert(t.needRecipient);
+        return;
+      }
+
+      const rate = state.asset === "ton" ? state.ton_rate : state.stars_rate;
+      const baseSum = qty * rate;
+      const codeInput = document.getElementById("promoInput").value.trim().toUpperCase();
+      const validPromo = Boolean(state.promo_code) && state.promo_discount > 0 && codeInput === state.promo_code;
+      const discountPct = validPromo ? state.promo_discount : 0;
+      const totalUah = Number((baseSum * (1 - discountPct / 100)).toFixed(2));
+
+      const orderPayload = {
+        action: "miniapp_order",
+        asset: state.asset,
+        qty: qty,
+        total_uah: totalUah,
+        promo_code: validPromo ? state.promo_code : "",
+        discount_pct: discountPct,
+        recipient: recipient,
+        delivery_mode: state.asset === "ton" ? "auto_ton" : "auto_fragment_stars"
+      };
+
+      if (tg && typeof tg.sendData === "function") {
+        tg.sendData(JSON.stringify(orderPayload));
+      } else {
+        alert(JSON.stringify(orderPayload, null, 2));
+      }
+    };
+
+    renderAll();
   </script>
 </body>
 </html>
