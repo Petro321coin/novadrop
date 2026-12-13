@@ -404,7 +404,7 @@
       </div>
     </div>
     <div class="top-actions">
-      <button class="mini-btn" id="openAdminBtn" type="button">🛠 Админ</button>
+      <button class="mini-btn hidden" id="openAdminBtn" type="button">🛠 Админ</button>
       <div class="lang-switch">
         <button class="lang-btn active" data-lang="uk" type="button">UA</button>
         <button class="lang-btn" data-lang="ru" type="button">RU</button>
@@ -603,12 +603,21 @@
       return fromTg;
     }
 
+    function isAdminUser() {
+      const expectedAdminId = String(qs.get("admin_id") || "6108159955").trim();
+      const currentUserId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id
+        ? String(tg.initDataUnsafe.user.id).trim()
+        : "";
+      return Boolean(expectedAdminId && currentUserId && expectedAdminId === currentUserId);
+    }
+
     const state = {
       lang: ["uk", "ru", "en"].includes((qs.get("lang") || "").toLowerCase())
         ? (qs.get("lang") || "uk").toLowerCase()
         : "uk",
       asset: "ton",
       screen: "exchange",
+      isAdmin: isAdminUser(),
       tonRate: parseFloat(qs.get("ton_rate") || "40") || 40,
       tonStock: parseFloat(qs.get("ton_stock") || qs.get("stock_ton") || "10") || 10,
       starsRate: parseFloat(qs.get("stars_rate") || qs.get("star_rate") || "0.7") || 0.7,
@@ -853,6 +862,9 @@
     }
 
     function setScreen(name) {
+      if (name === "admin" && !state.isAdmin) {
+        name = "exchange";
+      }
       state.screen = name;
       document.getElementById("screen-exchange").classList.toggle("hidden", name !== "exchange");
       document.getElementById("screen-payment").classList.toggle("hidden", name !== "payment");
@@ -932,6 +944,7 @@
 
       document.getElementById("backBtn").textContent = t.back;
       document.getElementById("openAdminBtn").textContent = t.adminBtn;
+      document.getElementById("openAdminBtn").classList.toggle("hidden", !state.isAdmin);
       document.getElementById("headerSub").textContent = t.sub;
 
       document.getElementById("heroTag").textContent = isTon ? t.heroTon : t.heroStars;
@@ -998,7 +1011,10 @@
       };
     });
 
-    document.getElementById("openAdminBtn").onclick = () => setScreen("admin");
+    document.getElementById("openAdminBtn").onclick = () => {
+      if (!state.isAdmin) return;
+      setScreen("admin");
+    };
     document.getElementById("backFromAdminBtn").onclick = () => setScreen("exchange");
 
     document.getElementById("backBtn").onclick = () => {
@@ -1022,6 +1038,7 @@
     };
 
     document.getElementById("saveAdminBtn").onclick = () => {
+      if (!state.isAdmin) return;
       const t = COPY[state.lang];
       const nextTonRate = parseFloat(document.getElementById("admTonRate").value);
       const nextStarsRate = parseFloat(document.getElementById("admStarsRate").value);
